@@ -2858,7 +2858,7 @@ async function loadVetData(force){
 function facilities(){
   const out = [{id: barnId || "local", name: cloud ? ((myBarns.find(b => b.id === barnId) || {}).name || "This barn") : (acct().ranch || "This barn"), role: myRole(), mares:S.mares, tasks:S.tasks, current:true}];
   if (cloud && vetData) for (const b of myBarns) if (b.id !== barnId && vetData.barns[b.id]) out.push({id:b.id, name:b.name, role:b.role, ...vetData.barns[b.id]});
-  return out;
+  return (cloud && isVetAcct() && out.length > 1 && myRole() === "Owner" && !Object.keys(S.mares || {}).length) ? out.slice(1) : out;
 }
 const isVetItem = (t, id) => t.cat === "vet" || isExam(t, id);
 function docState(d){
@@ -2894,7 +2894,12 @@ function viewVet(){
   const sumX = t => t ? [t.lo && "L " + t.lo, t.ro && "R " + t.ro, t.tone, t.ovulated && "ovulated", t.result].filter(Boolean).join(" · ") : "";
   const lastBy = new Map(mares.map(x => [ref(x), x.last])), lastLine = x => { const l = lastBy.get(ref(x)); return l ? `<small>Last exam ${short(l.due)}: ${esc(sumX(l) || l.title)}</small>` : ""; };
   const stat = (n, label, alert) => `<span class="stat${alert && n ? " alert" : ""}"><b>${n}</b> ${label}</span>`;
-  return `${pageBar("Vet portal", `${facs.length} ${facs.length === 1 ? "barn" : "barns"} · ${esc(long(TODAY))}`, `<button class="btn sm" data-vprint="1">Print rounds</button>${cloud ? `<button class="btn sm" data-vreload="1">Refresh</button>` : ""}`)}
+  const vetBarns = cloud ? myBarns.filter(b => b.role === "Vet") : [], noBarns = cloud && isVetAcct() && !vetBarns.length;
+  const addCard = cloud ? `<section class="sec"><div class="card"><div class="card-h"><h2>${noBarns ? "Add your first barn" : "Add a barn"}</h2></div>
+    <div class="row" style="margin-top:8px"><input id="vJoinCode" maxlength="12" placeholder="Barn code from the owner" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase;flex:1"><button class="btn sm primary" data-act="vet-join-barn">Add barn</button></div>
+    ${pendingBarns.length ? `<div class="list" style="margin-top:12px">${pendingBarns.map(x => `<div class="person"><span class="n">${esc(x.name)}<br><span class="muted" style="font-size:13px;font-weight:500">Waiting for the owner to approve you as their vet</span></span><button class="btn sm" data-act="cancel-join" data-id="${esc(x.id)}">Cancel</button></div>`).join("")}</div>` : ""}
+    <p class="hint" style="margin:10px 0 0">Each barn's owner finds their code under Account → Your barn. Enter it here and they approve you on their Team page; their mares then appear in your rounds.</p></div></section>` : "";
+  return `${pageBar("Vet portal", `${facs.length} ${facs.length === 1 ? "barn" : "barns"} · ${esc(long(TODAY))}`, `<button class="btn sm" data-vprint="1">Print rounds</button>${cloud ? `<button class="btn sm" data-vreload="1">Refresh</button>` : ""}`)}${noBarns ? addCard : ""}
   <div class="strip">${stat(R.length, ui.vetDays ? `in the next ${ui.vetDays} days` : "due today")}${late ? stat(late, "overdue", true) : ""}${stat(heat, "in heat")}${stat(foaling, "foaling within 30 days")}${stat(mares.filter(inF).length, mares.filter(inF).length === 1 ? "mare" : "mares")}</div>
   ${facs.length > 1 ? `<section class="sec"><div class="fac-pick">${facs.map(f => { const td = rounds.filter(x => x.f.id === f.id && x.t.due <= TODAY).length;
     return `<button class="fac" data-vfac="${esc(f.id)}" aria-pressed="${ff === f.id}"><b>${esc(f.name)}</b><span class="${td ? "warn-t" : "muted"}">${td} due</span></button>`; }).join("")}</div>${ff ? `<p class="hint">Showing one barn. Tap it again to show all.</p>` : ""}</section>` : ""}
@@ -2905,7 +2910,7 @@ function viewVet(){
   <section class="sec"><div class="sec-h"><h2>Mares</h2><span class="sp"></span><input class="search" id="vetQ" type="search" placeholder="Search mares or barns" value="${esc(ui.vetQ || "")}" style="max-width:240px"></div>
     <div class="list">${ML.length ? ML.map(x => { const g = gestDay(x.m), worst = (x.m.docs || []).map(docState).filter(Boolean).sort((a, b) => a.n - b.n)[0];
       return `<button class="vm" data-vopen="${esc(ref(x))}">${ring(x.m, "sm")}<span class="vm-b"><span class="vm-n"><b>${esc(x.m.name)}</b><span class="pill ${x.m.status}">${STATUS[x.m.status] || ""}</span></span><span class="vm-s">${esc(x.f.name)}${g != null ? ` · day ${g}, due ${short(dueDate(x.m))}` : ""}</span>${x.last ? `<span class="vm-x"><i>Last exam ${short(x.last.due)}:</i> ${esc(sumX(x.last) || x.last.title)}</span>` : ""}${x.next ? `<span class="vm-x"><i>Next:</i> ${esc(x.next.title)} · ${short(x.next.due)}</span>` : ""}${worst && worst.n <= 30 ? `<span class="chip ${worst.cls}">${esc(worst.t)}</span>` : ""}</span></button>`; }).join("")
-      : `<div class="empty-row">No mares match.</div>`}</div></section>`;
+      : `<div class="empty-row">No mares match.</div>`}</div></section>${noBarns ? "" : addCard}`;
 }
 async function vetOpen(ref, taskId){
   const [fid, mid] = ref.split("|");
@@ -3402,7 +3407,10 @@ const PLANS = [
   {k:"silver", name:"Silver", price:29.99, horses:35, seats:10, perks:["Up to 35 horses","Costs, receipts and foal profit","10 team seats","Stallion search and ordering"]},
   {k:"platinum", name:"Platinum", price:59.99, horses:Infinity, seats:Infinity, perks:["Unlimited horses and seats","1 stallion listing included","Station tools and shipment tasks","Priority support"]},
 ];
-const curPlan = () => PLANS.find(p => p.k === ((S.settings.plan||{}).tier)) || PLANS[0];
+const VET_PLAN = {k:"vet", name:"Veterinary", price:89.99, yr:899, horses:Infinity, seats:Infinity, perks:["Every barn that adds you, in one rounds list","Last exam on screen before you pick up the probe","Dictate findings at the chute","Vet sheets, papers due, print rounds","Unlimited barns and mares"]};
+const isVetAcct = () => acct().type === "vet";
+const curPlan = () => { const t = (S.settings.plan||{}).tier; return t === "vet" ? VET_PLAN : (PLANS.find(p => p.k === t) || (isVetAcct() ? VET_PLAN : PLANS[0])); };
+const vetPlanCard = (cta) => `<div class="plan ${isVetAcct() ? "cur" : ""}"><h3>${VET_PLAN.name}</h3><div class="price">$${VET_PLAN.price}<small> / month</small></div><div class="hint">or $${VET_PLAN.yr} a year · for veterinarians and clinics</div><ul>${VET_PLAN.perks.map(x => `<li>${x}</li>`).join("")}</ul>${cta}</div>`;
 const horseCount = () => arr("mares").length + arr("foals").filter(f => f.status === "raising" || f.status === "listed").length + arr("studs").filter(s => s.createdBy === me.id && !s.sample).length;
 function planCards(interactive){
   const cur = curPlan();
@@ -3410,6 +3418,10 @@ function planCards(interactive){
 }
 function viewPlans(){
   const cur = curPlan(), n = horseCount(), lim = cur.horses, pct = lim === Infinity ? 0 : Math.min(100, n/lim*100);
+  if (isVetAcct()) return `${pageBar("Membership", crumb("account","Account"))}
+  <section class="sec"><div class="howto"><b>Veterinary plan · ${myBarns.filter(b => b.role === "Vet").length} ${myBarns.filter(b => b.role === "Vet").length === 1 ? "barn" : "barns"} added you</b><span>Your plan covers every barn that adds you as their vet, with no horse limit.</span></div></section>
+  <section class="sec"><div class="plans">${vetPlanCard(`<span class="pill in-foal" style="justify-self:start">Current plan</span>`)}</div></section>
+  <p class="hint">Billing through Stripe comes with the full app; until launch the Veterinary plan is free.</p>`;
   return `${pageBar("Membership", crumb("account","Account"))}
   <section class="sec"><div class="howto"><b>${cur.name} plan · ${n} of ${lim===Infinity?"unlimited":lim} horses</b>${lim!==Infinity?`<div class="meter ${n>lim?"over":""}"><i style="width:${pct}%"></i></div>`:""}<span>${n>lim ? `You're over the ${cur.name} limit. Upgrade to keep adding horses.` : "Horses = mares, foals on the ground, and stallions you list."}</span></div></section>
   <section class="sec">${planCards(true)}</section>
@@ -3429,7 +3441,7 @@ function viewAccount(){
     row("team","Team","Barn staff, vets, trainers, roles"),
     row("vet","Vet portal","Rounds, mares across barns, documents due")])}
   ${grp("Membership & setup", [
-    row("plans","Membership", `${cur.name} · ${n} of ${cur.horses===Infinity?"unlimited":cur.horses} horses`),
+    row("plans","Membership", isVetAcct() ? `Veterinary · $${VET_PLAN.price}/mo` : `${cur.name} · ${n} of ${cur.horses===Infinity?"unlimited":cur.horses} horses`),
     row("integrations","Integrations","Calendars, QuickBooks, receipts, texts, contracts"),
     row("audit","Audit log","Who changed what, and when")])}
   ${grp("Marebook site", [
@@ -3974,7 +3986,7 @@ function viewLanding(){
         <div class="mk"><i></i><div><b>14-day ultrasound, Little Willow Pep</b><small>Vet, rule out twins</small></div><em>9:00</em></div>
         <div class="mk"><i></i><div><b>Plasma for the Juniper filly</b><small>Foal care, day 1</small></div><em>Today</em></div>
         <div class="mk"><i></i><div><b>Move Cassidy Blue Jazz to the foaling stall</b><small>Foaling, set up the camera</small></div><em>Today</em></div></div></article>
-    <article class="duo-a flip"><div class="duo-t"><h3>The veterinarian</h3><p>Every barn you work for, in one rounds list. Her last exam is on screen before you pick up the probe, and you dictate today's findings at the chute. You see records, exams and papers. The barn's costs stay private.</p><button class="btn" data-nav="join">Create a vet account</button></div>
+    <article class="duo-a flip"><div class="duo-t"><h3>The veterinarian</h3><p>Every barn you work for, in one rounds list. Her last exam is on screen before you pick up the probe, and you dictate today's findings at the chute. You see records, exams and papers. The barn's costs stay private.</p><button class="btn" data-nav="join" data-jt="vet">Create a vet account</button></div>
       <div class="mock" role="img" aria-label="Sample rounds list for a vet: mares at two barns with their last exam findings and today's work">
         <div class="mock-h"><b>Rounds</b><span>Tuesday, 2 barns</span></div>
         <div class="mk-g">Hickory Creek Ranch, 2 mares</div>
@@ -3995,7 +4007,7 @@ function viewLanding(){
     ${def("One barn, one team","Owners, managers, hands, vets and trainers work from the same list, each with their own role.")}
   </div></section>
   ${studs.length ? `<section class="pub-sec"><div class="lp-h"><h2>Standing this season.</h2><p>Stations list their own stallions with collection days, fees and shipping. A mare's pre-breeding ultrasound lines up with his next collection. ${studs.some(s => s.sample) ? "Sample listings shown." : ""}</p></div><div class="studs-grid">${studs.map(studCard).join("")}</div><div class="row-btns"><button class="btn" data-nav="stallion-owners">List your stallion</button><button class="btn link" data-nav="search">Search all stallions</button></div></section>` : ""}
-  <section class="pub-sec" id="pricing"><div class="lp-h"><h2>Priced by the size of your herd.</h2><p>Stallion listings are $9.99 a month each.</p></div>${planCards(false)}</section>
+  <section class="pub-sec" id="pricing"><div class="lp-h"><h2>Priced by the size of your herd.</h2><p>Stallion listings are $9.99 a month each. Veterinarians have their own plan.</p></div>${planCards(false)}<div class="plans" style="margin-top:12px">${vetPlanCard(`<button class="btn sm primary" data-nav="join" data-jt="vet">Create a vet account</button>`)}</div></section>
   ${adBanner()}
   <section class="cta"><h2>Put this season's mares on Marebook.</h2><p>Start with two mares free. Upgrade when the barn fills up.</p><div class="row-btns"><button class="btn teal" data-nav="join">Start membership</button><button class="btn on-dark" data-nav="contact">Talk to us</button></div></section>
   </div>`;
@@ -4108,27 +4120,33 @@ function viewPrivacy(){
 }
 function viewJoin(){
   if (ui.joinSent) return `<div class="pub"><section class="card thanks" style="margin-top:28px;display:grid;gap:10px"><div class="eyebrow">One more step</div><h1 style="font-size:40px">Check your email.</h1><p class="muted" style="margin:0;max-width:50ch">We sent a confirmation link to <b>${esc(ui.joinSent)}</b>. Tap it on this device and your barn opens.</p><div class="row-btns"><button class="btn" data-auth="login">I've confirmed, log in</button></div></section></div>`;
-  const t = ui.joinType === "stallion" ? "stallion" : "mare";
+  const t = ["stallion","vet"].includes(ui.joinType) ? ui.joinType : "mare";
   const fl = (id, label, input) => `<div class="field"><label for="${id}">${label}</label>${input}</div>`;
-  const fields = t === "stallion"
+  const fields = t === "vet"
+    ? `<div class="two">${fl("j-contact","Your name",`<input id="j-contact" name="contact" required autocomplete="name" placeholder="Dr. Jane Smith, DVM">`)}${fl("j-ranch","Clinic or practice",`<input id="j-ranch" name="ranch" required autocomplete="organization">`)}</div>
+       <div class="two">${fl("j-addr","Town, state",`<input id="j-addr" name="address" autocomplete="address-level2" placeholder="Weatherford, TX">`)}${fl("j-lic","License number",`<input id="j-lic" name="license" autocomplete="off" placeholder="State veterinary license">`)}</div>
+       ${fl("j-plan","Plan",`<div class="ro">Veterinary · $${VET_PLAN.price}/mo or $${VET_PLAN.yr}/yr · unlimited barns and mares</div>`)}`
+    : t === "stallion"
     ? `${fl("j-ranch","Ranch name (company name)",`<input id="j-ranch" name="ranch" required autocomplete="organization">`)}
        ${fl("j-addr","Address",`<input id="j-addr" name="address" autocomplete="street-address" placeholder="Street, town, state">`)}
        <div class="two">${fl("j-contact","Contact name",`<input id="j-contact" name="contact" required autocomplete="name">`)}${fl("j-pos","Position",`<select id="j-pos" name="position">${POSITIONS.map(p => `<option>${p}</option>`).join("")}</select>`)}</div>`
     : `<div class="two">${fl("j-contact","Your name",`<input id="j-contact" name="contact" required autocomplete="name">`)}${fl("j-ranch","Farm or barn name",`<input id="j-ranch" name="ranch" autocomplete="organization">`)}</div>
        ${fl("j-addr","Town, state",`<input id="j-addr" name="address" autocomplete="address-level2" placeholder="Weatherford, TX">`)}
        ${fl("j-plan","Membership",`<select id="j-plan" name="plan">${PLANS.map(p => `<option value="${p.k}" ${p.k==="bronze"?"selected":""}>${p.name} · ${p.price ? "$"+p.price+"/mo" : "free"} · ${p.horses===Infinity ? "unlimited" : "up to "+p.horses} horses</option>`).join("")}</select>`)}`;
-  const pitch = t === "stallion"
+  const pitch = t === "vet"
+    ? `<div class="eyebrow">Veterinarians</div><h1 style="font-size:clamp(38px,5vw,54px);line-height:1.02">Every barn you work for, one rounds list.</h1><ul><li>Each barn adds you with its code; you see its mares, exams and papers, never its money</li><li>Her last exam on screen before you pick up the probe</li><li>Dictate findings at the chute; vet sheets and rounds print in one tap</li></ul>`
+    : t === "stallion"
     ? `<div class="eyebrow">Stallion owners</div><h1 style="font-size:clamp(38px,5vw,54px);line-height:1.02">Create your station account.</h1><ul><li>A stallion page in Stallion Search, found by breed and discipline</li><li>Collection days that schedule mare owners' ultrasounds</li><li>Shipment orders, breeding contracts and the payment portal at launch</li></ul>`
     : `<div class="eyebrow">Mare owners</div><h1 style="font-size:clamp(38px,5vw,54px);line-height:1.02">Start your membership.</h1><ul><li>Mare and foal profiles with photos and video</li><li>A calendar and daily to-do that schedule themselves</li><li>Your whole team on the same page</li></ul>`;
   return `<div class="pub">${previewNote()}<section class="two-col" style="margin-top:28px">
     <div class="pitch">${pitch}<p class="hint">Already a member? <button class="btn link" data-auth="login">Log in</button></p></div>
-    <div class="card"><div class="seg" style="margin:0 0 14px"><button data-jt="mare" aria-pressed="${t==="mare"}">Mare owner / barn</button><button data-jt="stallion" aria-pressed="${t==="stallion"}">Stallion owner</button></div>
+    <div class="card"><div class="seg" style="margin:0 0 14px"><button data-jt="mare" aria-pressed="${t==="mare"}">Mare owner / barn</button><button data-jt="stallion" aria-pressed="${t==="stallion"}">Stallion owner</button><button data-jt="vet" aria-pressed="${t==="vet"}">Veterinarian</button></div>
       <form class="form" id="joinF">${fields}
         <div class="two">${fl("j-email","Email",`<input id="j-email" name="email" type="email" required autocomplete="email">`)}${fl("j-phone","Phone",`<input id="j-phone" name="phone" type="tel" autocomplete="tel" placeholder="817-555-0100">`)}</div>
         ${fl("j-pw","Password",`<input id="j-pw" name="pw" type="password" minlength="8" required autocomplete="new-password"><div class="hint">8 or more characters.</div>`)}
         <label class="chkl"><input type="checkbox" name="agree" required> <span>I agree to the <a href="#terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="#privacy" target="_blank" rel="noopener">Privacy Policy</a></span></label>
-        <button class="btn primary block" type="submit">${t === "stallion" ? "Create station account" : "Start membership"}</button>
-        <p class="hint">${CLOUD_ON ? "Your barn is private to you and the people you invite. Billing starts at launch; until then every plan is free." : "Preview: this sets up your barn profile here and your password isn't saved. Secure sign-in and billing arrive with launch."}</p></form></div></section></div>`;
+        <button class="btn primary block" type="submit">${t === "stallion" ? "Create station account" : t === "vet" ? "Create vet account" : "Start membership"}</button>
+        <p class="hint">${CLOUD_ON ? (t === "vet" ? "After you confirm your email, add each barn with the code its owner gives you. Billing starts at launch; until then the Veterinary plan is free." : "Your barn is private to you and the people you invite. Billing starts at launch; until then every plan is free.") : "Preview: this sets up your barn profile here and your password isn't saved. Secure sign-in and billing arrive with launch."}</p></form></div></section></div>`;
 }
 function authSheet(mode){
   let rem = ""; try { rem = localStorage.getItem("marebook-remember") || ""; } catch(_){}
@@ -4172,8 +4190,8 @@ function viewMembers(){
   const mem = ms.filter(m => m.kind === "member"), inq = ms.filter(m => m.kind === "inquiry");
   const d = s => s ? short(s.slice(0,10)) + " " + s.slice(0,4) : "";
   return `${pageBar("Members & inquiries", crumb("account","Account"), `<button class="btn sm" data-act="members-csv">Export CSV</button><button class="btn sm" data-act="copy-emails">Copy emails</button>`)}
-  <section class="sec"><div class="kpis">${kpi("Members", mem.length, "all sign-ups")}${kpi("Mare owners", mem.filter(m => m.type === "mare").length)}${kpi("Stallion owners", mem.filter(m => m.type === "stallion").length)}${kpi("Messages", inq.length, "from Contact us")}</div></section>
-  <section class="sec"><div class="sec-h"><h2>Members</h2></div>${mem.length ? `<div class="tbl-wrap"><table class="tbl act"><thead><tr><th>Joined</th><th>Name</th><th>Ranch / farm</th><th>Type</th><th>Position</th><th>Email</th><th>Phone</th><th>Plan</th></tr></thead><tbody>${mem.map(m => `<tr><td>${d(m.createdAt)}</td><td>${esc(m.contact)}</td><td>${esc(m.ranch)}</td><td>${m.type === "stallion" ? "Stallion owner" : "Mare owner"}</td><td>${esc(m.position)}</td><td>${esc(m.email)}</td><td>${esc(m.phone)}</td><td>${esc((PLANS.find(p => p.k === m.plan) || {name: m.plan === "listing" ? "Listing" : m.plan || ""}).name)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="list"><div class="empty-row">No sign-ups yet. Everyone who joins from the public site lands here.</div></div>`}</section>
+  <section class="sec"><div class="kpis">${kpi("Members", mem.length, "all sign-ups")}${kpi("Mare owners", mem.filter(m => m.type === "mare").length)}${kpi("Stallion owners", mem.filter(m => m.type === "stallion").length)}${kpi("Veterinarians", mem.filter(m => m.type === "vet").length)}${kpi("Messages", inq.length, "from Contact us")}</div></section>
+  <section class="sec"><div class="sec-h"><h2>Members</h2></div>${mem.length ? `<div class="tbl-wrap"><table class="tbl act"><thead><tr><th>Joined</th><th>Name</th><th>Ranch / farm</th><th>Type</th><th>Position</th><th>Email</th><th>Phone</th><th>Plan</th></tr></thead><tbody>${mem.map(m => `<tr><td>${d(m.createdAt)}</td><td>${esc(m.contact)}</td><td>${esc(m.ranch)}</td><td>${m.type === "stallion" ? "Stallion owner" : m.type === "vet" ? "Veterinarian" : "Mare owner"}</td><td>${esc(m.position)}</td><td>${esc(m.email)}</td><td>${esc(m.phone)}</td><td>${esc((PLANS.find(p => p.k === m.plan) || {name: m.plan === "listing" ? "Listing" : m.plan === "vet" ? "Veterinary" : m.plan || ""}).name)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="list"><div class="empty-row">No sign-ups yet. Everyone who joins from the public site lands here.</div></div>`}</section>
   <section class="sec"><div class="sec-h"><h2>Messages</h2></div><div class="list">${inq.length ? inq.map(m => `<div class="ent" style="grid-template-columns:minmax(0,1fr) auto;cursor:default"><div><div class="t">${esc(m.name)} · ${esc(m.topic)}</div><div class="m"><span>${esc(m.email)}</span>${m.phone ? `<span>${esc(m.phone)}</span>` : ""}</div><div style="font-size:14px;margin-top:4px;white-space:pre-wrap">${esc(m.message)}</div></div><span class="due">${d(m.createdAt)}</span></div>`).join("") : `<div class="empty-row">No messages yet.</div>`}</div></section>
   ${cloud && !(adminRows||[]).length ? `<p class="hint">Only Marebook site admins see sign-ups. Ask Joshua to add you.</p>` : ""}<p class="hint">Every sign-up and Contact us message is stored here so reminders and updates can go to the whole list. Bulk email arrives with launch; for now, Copy emails pastes into the BCC line of any email.</p>`;
 }
@@ -4216,9 +4234,9 @@ document.addEventListener("click", async ev => {
 document.addEventListener("submit", async ev => {
   const f = ev.target;
   if (f.id === "joinF"){
-    ev.preventDefault(); const g = n => val(f, n), type = ui.joinType === "stallion" ? "stallion" : "mare";
+    ev.preventDefault(); const g = n => val(f, n), type = ["stallion","vet"].includes(ui.joinType) ? ui.joinType : "mare";
     const addr = g("address"), parts = addr.split(",").map(x => x.trim()).filter(Boolean);
-    const rec = {kind:"member", type, ranch:g("ranch"), address:addr, contact:g("contact"), position: type === "stallion" ? g("position") : "Owner", email:g("email"), phone:g("phone"), plan: type === "mare" ? g("plan") : "listing", createdAt:new Date().toISOString(), createdBy:me.id};
+    const rec = {kind:"member", type, ranch:g("ranch"), address:addr, contact:g("contact"), position: type === "stallion" ? g("position") : type === "vet" ? "Veterinarian" : "Owner", email:g("email"), phone:g("phone"), plan: type === "mare" ? g("plan") : type === "vet" ? "vet" : "listing", license: type === "vet" ? g("license") : "", createdAt:new Date().toISOString(), createdBy:me.id};
     const pw = f.querySelector('[name="pw"]').value; f.querySelector('[name="pw"]').value = "";
     if (CLOUD_ON){ const btn = f.querySelector('[type="submit"]'); btn.disabled = true; rec.city = parts.slice(-2).join(", "); await cloudJoin(f, rec, pw); btn.disabled = false; return; }
     await put("members", uid(), rec);
@@ -4226,6 +4244,7 @@ document.addEventListener("submit", async ev => {
     if (type === "mare" && rec.plan) await put("settings", "plan", {tier:rec.plan, updatedBy:me.id});
     ui.authed = true;
     if (type === "stallion"){ nav("stallions"); setTimeout(() => studForm(), 80); toast(`Welcome, ${firstName(rec.contact)}. Add your first stallion.`); }
+    else if (type === "vet"){ nav("vet"); toast(`Welcome, ${firstName(rec.contact)}. Add the barns you work for.`); }
     else { nav("today"); toast(`Welcome to Marebook, ${firstName(rec.contact)}`); }
   }
   if (f.id === "contactF"){
@@ -4350,8 +4369,8 @@ async function enterCloud(u){
   myBarns = await loadMyBarns();
   let fresh = false;
   if (!myBarns.length){
-    const {data: bid, error: e2} = await sb.rpc("create_barn", {barn_name: meta.ranch || ((meta.contact || "My") + "'s barn")}); if (e2) throw e2;
-    myBarns = [{id:bid, role:"Owner", name: meta.ranch || "My barn", code:""}]; fresh = true;
+    const {data: bid, error: e2} = await sb.rpc("create_barn", {barn_name: meta.ranch || ((meta.contact || "My") + (meta.type === "vet" ? "'s clinic" : "'s barn"))}); if (e2) throw e2;
+    myBarns = [{id:bid, role:"Owner", name: meta.ranch || (meta.type === "vet" ? "My clinic" : "My barn"), code:""}]; fresh = true;
     const {data: b2} = await sb.from("barns").select("join_code").eq("id", bid).single(); if (b2) myBarns[0].code = b2.join_code;
   }
   let pref = null; try { pref = localStorage.getItem("marebook-barn"); } catch(_){}
@@ -4361,8 +4380,8 @@ async function enterCloud(u){
   for (const c of COLLS) S[c] = {};
   qLoad(); const cached = cacheLoad(); if (cached){ ready = true; render(); }
   await loadMembers(); await loadBarnData();
-  if (fresh){ const acc = {kind:"member", type: meta.type || "mare", ranch: meta.ranch || "", contact: meta.contact || "", position: meta.position || "Owner", email:u.email, phone: meta.phone || "", address: meta.address || "", plan: meta.plan || "bronze", city: meta.city || ""};
-    cloudWrite("up", "settings", "account", acc); if (acc.type === "mare" && acc.plan) cloudWrite("up", "settings", "plan", {tier:acc.plan, updatedBy:me.id}); }
+  if (fresh){ const acc = {kind:"member", type: meta.type || "mare", ranch: meta.ranch || "", contact: meta.contact || "", position: meta.position || "Owner", email:u.email, phone: meta.phone || "", address: meta.address || "", plan: meta.plan || (meta.type === "vet" ? "vet" : "bronze"), city: meta.city || "", license: meta.license || ""};
+    cloudWrite("up", "settings", "account", acc); if ((acc.type === "mare" || acc.type === "vet") && acc.plan) cloudWrite("up", "settings", "plan", {tier:acc.plan, updatedBy:me.id}); }
   ready = true; ui.authed = true; subscribeBarn(); flushQueue();
   $("#banner").hidden = true; $("#banner").textContent = "";
   render(); refreshHeat();
@@ -4482,13 +4501,13 @@ async function cloudLogin(f, root){
   const {data, error} = await sb.auth.signInWithPassword({email, password:pw});
   f.querySelector('[name="pw"]').value = "";
   if (error){ btn.disabled = false; btn.textContent = "Log in"; const m = root.querySelector("#authMsg"); m.textContent = /confirm/i.test(error.message) ? "Confirm your email first: check your inbox for the link." : "That email and password don't match."; return; }
-  close(); try { await enterCloud(data.user); nav("today"); toast("Welcome back"); } catch(e){ toast("Couldn't open your barn: " + (e.message || "try again")); }
+  close(); try { await enterCloud(data.user); nav(((data.user.user_metadata || {}).type === "vet") ? "vet" : "today"); toast("Welcome back"); } catch(e){ toast("Couldn't open your barn: " + (e.message || "try again")); }
 }
 async function cloudJoin(f, rec, pw){
-  const {data, error} = await sb.auth.signUp({email:rec.email, password:pw, options:{data:{contact:rec.contact, ranch:rec.ranch, type:rec.type, position:rec.position, phone:rec.phone, address:rec.address, city:rec.city, plan:rec.plan, agreedTerms:LEGAL_UPDATED}, emailRedirectTo: location.origin + location.pathname}});
+  const {data, error} = await sb.auth.signUp({email:rec.email, password:pw, options:{data:{contact:rec.contact, ranch:rec.ranch, type:rec.type, position:rec.position, phone:rec.phone, address:rec.address, city:rec.city, plan:rec.plan, license:rec.license || "", agreedTerms:LEGAL_UPDATED}, emailRedirectTo: location.origin + location.pathname}});
   if (error){ toast(/registered/i.test(error.message) ? "That email already has an account. Log in instead." : error.message); return; }
   try { await sb.from("signups").insert({kind:"member", data:rec}); } catch(_){}
-  if (data.session){ await enterCloud(data.user); if (rec.type !== "stallion") nav("today"); toast(`Welcome to Marebook, ${firstName(rec.contact)}`); }
+  if (data.session){ await enterCloud(data.user); if (rec.type === "vet") nav("vet"); else if (rec.type !== "stallion") nav("today"); toast(`Welcome to Marebook, ${firstName(rec.contact)}`); }
   else { ui.joinSent = rec.email; render(); window.scrollTo(0,0); }
 }
 async function loadAdminRows(){
@@ -4528,6 +4547,12 @@ document.addEventListener("click", async ev => {
 });
 document.addEventListener("click", async ev => {
   const el = ev.target.closest("[data-act]"); if (!el || !cloud) return;
+  if (el.dataset.act === "vet-join-barn"){
+    const code = ($("#vJoinCode").value || "").replace(/[^a-z0-9]/gi, ""); if (code.length < 6){ toast("Enter the barn's code"); return; }
+    const {data, error} = await sb.rpc("join_barn", {code, as_role:"Vet"}); if (error){ toast(error.message || "Couldn't add the barn"); return; }
+    if (!data){ toast("No barn has that code. Check it with the owner."); return; }
+    myBarns = await loadMyBarns(); vetData = null; render(); toast("Request sent. The barn's owner approves you on their Team page.");
+  }
   if (el.dataset.act === "join-barn"){
     const code = ($("#joinCode").value || "").replace(/[^a-z0-9]/gi, ""); if (code.length < 6){ toast("Enter the barn's code"); return; }
     const {data, error} = await sb.rpc("join_barn", {code, as_role: ($("#joinAs") || {}).value || "Staff"}); if (error){ toast(error.message || "Couldn't join"); return; }

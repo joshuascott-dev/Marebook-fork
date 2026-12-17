@@ -1,5 +1,12 @@
 # Changelog
 
+## v18 · Veterinarians join on their own plan
+- **Vet sign-up.** Join now offers **Veterinarian** beside Mare owner and Stallion owner: name, clinic, town, licence number. A vet account lands in the Vet portal after confirming its email.
+- **Veterinary plan**: $89.99 a month or $899 a year, unlimited barns and mares. Shown on the pricing page and on the vet's Membership page. Billing starts at launch.
+- **Add a barn from the Vet portal.** The vet enters a barn's code and the request goes to that barn's owner, who approves it on the Team page; the barn's mares then appear in rounds. Barns waiting on approval are listed with a Cancel button.
+- A vet's own clinic (created on sign-up so the account has a home) is hidden from rounds while it holds no mares.
+- Members & inquiries shows veterinarians as their own type and counts them.
+
 ## v17 · New brand: the Marebook wordmark, navy and teal
 - **Logo.** The horizontal Marebook wordmark (mare and foal, with the three-cell embryo in the second O) is now the logo everywhere: header, footer, log-in, install card, browser tab, home-screen icon and link previews. It is drawn as vector artwork, so it stays sharp at any size, and it turns white on dark backgrounds. Logo files for other uses are in `icons/` (`marebook-logo.svg`, `marebook-logo-white.svg`).
 - **Colours.** The whole app moved from black, teal and gold to the logo's navy and teal: buttons, rings, the foaling wheel, calendar, chips and the frosted-glass, light and dark themes.
