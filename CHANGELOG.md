@@ -1,5 +1,11 @@
 # Changelog
 
+## v19 · Stripe billing
+- **Checkout.** Upgrade/Switch on Membership opens Stripe Checkout for the plan, monthly or yearly (yearly = two months free). Veterinary and stallion listings bill per person; barn plans bill per barn and only its owner can change them.
+- **Manage billing** opens Stripe's portal: change card, switch plans, cancel, download invoices.
+- **The plan is what Stripe says.** A webhook writes every subscription change into `subscriptions` in Supabase; the app reads from there. Adding a mare past the plan's horse limit sends you to Membership. The Vet portal needs a live Veterinary plan.
+- Off until switched on: `billing: false` in `config.js` keeps today's behaviour (every plan free). Setup steps in README → Billing.
+
 ## v18 · Veterinarians join on their own plan
 - **Vet sign-up.** Join now offers **Veterinarian** beside Mare owner and Stallion owner: name, clinic, town, licence number. A vet account lands in the Vet portal after confirming its email.
 - **Veterinary plan**: $89.99 a month or $899 a year, unlimited barns and mares. Shown on the pricing page and on the vet's Membership page. Billing starts at launch.

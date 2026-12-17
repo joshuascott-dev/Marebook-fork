@@ -1,0 +1,8 @@
+{
+  "name": "marebook",
+  "private": true,
+  "description": "Marebook · mare, foal and stallion records with a breeding calendar that runs itself",
+  "dependencies": {
+    "stripe": "^17.0.0"
+  }
+}

@@ -1559,6 +1559,7 @@ const close = () => { $("#layer").innerHTML = ""; };
 const val = (root, n) => { const el = root.querySelector(`[name="${n}"]`); return el ? el.value.trim() : ""; };
 
 function mareForm(id){
+  if (!id && !canAddHorse()){ const c = curPlan(); toast(`${c.name} covers ${c.horses} horses. Upgrade to add more.`); nav("plans"); return; }
   const m = id ? S.mares[id] : {status:"open", carry:"yes"};
   const studs = arr("studs").sort((a,b)=>a.name.localeCompare(b.name));
   sheet(`<h2>${id?"Edit "+esc(m.name):"Add a mare"}</h2>
@@ -2895,6 +2896,7 @@ function viewVet(){
   const lastBy = new Map(mares.map(x => [ref(x), x.last])), lastLine = x => { const l = lastBy.get(ref(x)); return l ? `<small>Last exam ${short(l.due)}: ${esc(sumX(l) || l.title)}</small>` : ""; };
   const stat = (n, label, alert) => `<span class="stat${alert && n ? " alert" : ""}"><b>${n}</b> ${label}</span>`;
   const vetBarns = cloud ? myBarns.filter(b => b.role === "Vet") : [], noBarns = cloud && isVetAcct() && !vetBarns.length;
+  if (cloud && isVetAcct() && !vetPaid()) return `${pageBar("Vet portal", esc(long(TODAY)))}<section class="sec"><div class="card"><div class="card-h"><h2>Start your Veterinary plan</h2></div><p class="muted" style="margin:6px 0 0">Rounds across every barn that adds you, last exams on screen, vet sheets and papers due. $${VET_PLAN.price} a month or $${VET_PLAN.yr} a year.</p><div class="row-btns" style="margin-top:12px"><button class="btn primary" data-act="vet-checkout" data-interval="month">Subscribe · $${VET_PLAN.price}/mo</button><button class="btn" data-act="vet-checkout" data-interval="year">$${VET_PLAN.yr}/yr · 2 months free</button></div></div></section>`;
   const addCard = cloud ? `<section class="sec"><div class="card"><div class="card-h"><h2>${noBarns ? "Add your first barn" : "Add a barn"}</h2></div>
     <div class="row" style="margin-top:8px"><input id="vJoinCode" maxlength="12" placeholder="Barn code from the owner" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase;flex:1"><button class="btn sm primary" data-act="vet-join-barn">Add barn</button></div>
     ${pendingBarns.length ? `<div class="list" style="margin-top:12px">${pendingBarns.map(x => `<div class="person"><span class="n">${esc(x.name)}<br><span class="muted" style="font-size:13px;font-weight:500">Waiting for the owner to approve you as their vet</span></span><button class="btn sm" data-act="cancel-join" data-id="${esc(x.id)}">Cancel</button></div>`).join("")}</div>` : ""}
@@ -3409,23 +3411,35 @@ const PLANS = [
 ];
 const VET_PLAN = {k:"vet", name:"Veterinary", price:89.99, yr:899, horses:Infinity, seats:Infinity, perks:["Every barn that adds you, in one rounds list","Last exam on screen before you pick up the probe","Dictate findings at the chute","Vet sheets, papers due, print rounds","Unlimited barns and mares"]};
 const isVetAcct = () => acct().type === "vet";
-const curPlan = () => { const t = (S.settings.plan||{}).tier; return t === "vet" ? VET_PLAN : (PLANS.find(p => p.k === t) || (isVetAcct() ? VET_PLAN : PLANS[0])); };
+const curPlan = () => {
+  if (BILLING_ON && cloud){ if (isVetAcct()) return VET_PLAN; const b = barnSub(); return (b && PLANS.find(p => p.k === b.tier)) || PLANS[0]; }
+  const t = (S.settings.plan||{}).tier; return t === "vet" ? VET_PLAN : (PLANS.find(p => p.k === t) || (isVetAcct() ? VET_PLAN : PLANS[0])); };
+const vetPaid = () => !BILLING_ON || !!mySub("vet");
+const canAddHorse = () => { if (!BILLING_ON || !cloud || isVetAcct()) return true; const c = curPlan(); return horseCount() < c.horses; };
 const vetPlanCard = (cta) => `<div class="plan ${isVetAcct() ? "cur" : ""}"><h3>${VET_PLAN.name}</h3><div class="price">$${VET_PLAN.price}<small> / month</small></div><div class="hint">or $${VET_PLAN.yr} a year · for veterinarians and clinics</div><ul>${VET_PLAN.perks.map(x => `<li>${x}</li>`).join("")}</ul>${cta}</div>`;
 const horseCount = () => arr("mares").length + arr("foals").filter(f => f.status === "raising" || f.status === "listed").length + arr("studs").filter(s => s.createdBy === me.id && !s.sample).length;
 function planCards(interactive){
-  const cur = curPlan();
-  return `<div class="plans">${PLANS.map(p => `<div class="plan ${interactive && p.k===cur.k?"cur":""}"><h3>${p.name}</h3><div class="price">${p.price ? "$"+p.price : "$0"}<small> / month</small></div>${p.price ? `<div class="hint">or $${Math.round(p.price*10)}/yr on the website</div>` : `<div class="hint">Free forever</div>`}<ul>${p.perks.map(x => `<li>${x}</li>`).join("")}</ul>${interactive ? (p.k===cur.k ? `<span class="pill in-foal" style="justify-self:start">Current plan</span>` : canWrite ? `<button class="btn ${p.price>cur.price?"primary":""} sm" data-plan="${p.k}">${p.price>cur.price?"Upgrade":"Switch"} to ${p.name}</button>` : "") : `<button class="btn sm ${p.k==="silver"?"primary":""}" data-nav="plans">Choose ${p.name}</button>`}</div>`).join("")}</div>`;
+  const cur = curPlan(), yr = ui.billYear, owner = !cloud || myRole() === "Owner";
+  const price = p => yr ? `$${Math.round(p.price*10)}<small> / year</small>` : `$${p.price}<small> / month</small>`;
+  const toggle = interactive && BILLING_ON ? `<div class="seg" style="margin:0 0 12px;justify-self:start"><button data-billyear="0" aria-pressed="${!yr}">Monthly</button><button data-billyear="1" aria-pressed="${!!yr}">Yearly · 2 months free</button></div>` : "";
+  const btn = p => {
+    if (!interactive) return `<button class="btn sm ${p.k==="silver"?"primary":""}" data-nav="plans">Choose ${p.name}</button>`;
+    if (p.k === cur.k) return BILLING_ON && cloud && barnSub() && owner ? `<div class="row-btns"><span class="pill in-foal">Current plan</span><button class="btn sm" data-act="billing-portal">Manage billing</button></div>` : `<span class="pill in-foal" style="justify-self:start">Current plan</span>`;
+    if (!owner || !canWrite) return "";
+    if (!p.price) return BILLING_ON && barnSub() ? `<button class="btn sm" data-act="billing-portal">Cancel in billing</button>` : `<button class="btn sm" data-plan="${p.k}">Switch to Free</button>`;
+    return `<button class="btn ${p.price>cur.price?"primary":""} sm" data-plan="${p.k}" data-interval="${yr ? "year" : "month"}">${p.price>cur.price?"Upgrade":"Switch"} to ${p.name}</button>`; };
+  return `${toggle}<div class="plans">${PLANS.map(p => `<div class="plan ${interactive && p.k===cur.k?"cur":""}"><h3>${p.name}</h3><div class="price">${p.price ? price(p) : "$0"}</div>${p.price ? `<div class="hint">${yr ? `$${(p.price*10/12).toFixed(2)}/mo billed yearly` : `or $${Math.round(p.price*10)}/yr`}</div>` : `<div class="hint">Free forever</div>`}<ul>${p.perks.map(x => `<li>${x}</li>`).join("")}</ul>${btn(p)}</div>`).join("")}</div>`;
 }
 function viewPlans(){
   const cur = curPlan(), n = horseCount(), lim = cur.horses, pct = lim === Infinity ? 0 : Math.min(100, n/lim*100);
   if (isVetAcct()) return `${pageBar("Membership", crumb("account","Account"))}
   <section class="sec"><div class="howto"><b>Veterinary plan · ${myBarns.filter(b => b.role === "Vet").length} ${myBarns.filter(b => b.role === "Vet").length === 1 ? "barn" : "barns"} added you</b><span>Your plan covers every barn that adds you as their vet, with no horse limit.</span></div></section>
-  <section class="sec"><div class="plans">${vetPlanCard(`<span class="pill in-foal" style="justify-self:start">Current plan</span>`)}</div></section>
-  <p class="hint">Billing through Stripe comes with the full app; until launch the Veterinary plan is free.</p>`;
+  <section class="sec"><div class="plans">${vetPlanCard(BILLING_ON && cloud ? (mySub("vet") ? `<div class="row-btns"><span class="pill in-foal">Active${mySub("vet").cancel_at_period_end ? " · ends " + short(mySub("vet").current_period_end.slice(0,10)) : ""}</span><button class="btn sm" data-act="billing-portal">Manage billing</button></div>` : `<div class="row-btns"><button class="btn sm primary" data-act="vet-checkout" data-interval="month">Subscribe · $${VET_PLAN.price}/mo</button><button class="btn sm" data-act="vet-checkout" data-interval="year">$${VET_PLAN.yr}/yr</button></div>`) : `<span class="pill in-foal" style="justify-self:start">Current plan</span>`)}</div></section>
+  <p class="hint">${BILLING_ON ? "Payments are handled by Stripe. Change your card, switch between monthly and yearly, or cancel any time under Manage billing." : "Billing through Stripe comes with the full app; until launch the Veterinary plan is free."}</p>`;
   return `${pageBar("Membership", crumb("account","Account"))}
   <section class="sec"><div class="howto"><b>${cur.name} plan · ${n} of ${lim===Infinity?"unlimited":lim} horses</b>${lim!==Infinity?`<div class="meter ${n>lim?"over":""}"><i style="width:${pct}%"></i></div>`:""}<span>${n>lim ? `You're over the ${cur.name} limit. Upgrade to keep adding horses.` : "Horses = mares, foals on the ground, and stallions you list."}</span></div></section>
   <section class="sec">${planCards(true)}</section>
-  <p class="hint">Stallion listings: $9.99/mo each ($99/yr). Featured placement in Stallion Search: $29/mo. In this preview, switching plans only changes the setting; billing through the App Store, Google Play and Stripe comes with the full app.</p>`;
+  <p class="hint">Stallion listings: $9.99/mo each ($99/yr). Featured placement in Stallion Search: $29/mo. ${BILLING_ON ? (barnSub() && barnSub().cancel_at_period_end ? `Your plan ends ${short(barnSub().current_period_end.slice(0,10))}. ` : "") + "Payments are handled by Stripe; change your card, switch plans or cancel any time under Manage billing." : "In this preview, switching plans only changes the setting; billing through the App Store, Google Play and Stripe comes with the full app."}</p>`;
 }
 function viewAccount(){
   const cur = curPlan(), n = horseCount();
@@ -3456,7 +3470,8 @@ function viewAccount(){
 }
 // ---------- v5 events ----------
 document.addEventListener("click", async ev => {
-  const el = ev.target.closest("[data-nav],[data-yn],[data-cd],[data-plan],[data-calgo],[data-calmode],[data-todoshift],[data-scroll],.brand"); if (!el) return;
+  const el = ev.target.closest("[data-nav],[data-yn],[data-cd],[data-plan],[data-billyear],[data-calgo],[data-calmode],[data-todoshift],[data-scroll],.brand"); if (!el) return;
+  if (el.dataset.billyear != null){ ui.billYear = el.dataset.billyear === "1"; render(); return; }
   const d = el.dataset;
   if (el.classList.contains("brand")){ nav("today"); return; }
   if (d.nav){ if (d.topic) ui.contactTopic = d.topic; if (d.jt) ui.joinType = d.jt; nav(d.nav); return; }
@@ -3464,7 +3479,7 @@ document.addEventListener("click", async ev => {
   if (d.calgo){ ui.calDay = d.calgo; ui.calMonth = d.calgo.slice(0,7); ui.calMode = "day"; nav("calendar"); return; }
   if (d.calmode){ ui.calMode = d.calmode; ui.calDay = TODAY; ui.calMonth = TODAY.slice(0,7); nav("calendar"); return; }
   if (d.todoshift !== undefined){ const k = +d.todoshift; ui.todoDay = k === 0 ? TODAY : addDays(ui.todoDay || TODAY, k); render(); return; }
-  if (d.plan){ await put("settings", "plan", {tier:d.plan, updatedBy:me.id}); toast("Plan switched to " + PLANS.find(p=>p.k===d.plan).name); return; }
+  if (d.plan){ if (BILLING_ON && cloud){ if (d.plan === "free") return; await startCheckout(d.plan, d.interval); return; } await put("settings", "plan", {tier:d.plan, updatedBy:me.id}); toast("Plan switched to " + PLANS.find(p=>p.k===d.plan).name); return; }
   if (!canWrite) return;
   if (d.yn){ const [kind, id, field, v] = d.yn.split(":"); if (kind === "mare") await applyMare(id, {[field]: v}); else if (kind === "foal") await applyFoal(id, {[field]: v}); return; }
   if (d.cpar){ const [sid, k] = d.cpar.split(":"); const s = S.studs[sid]; await applyStud(sid, {collParity: collParity(s) === k ? "" : k}); return; }
@@ -4146,7 +4161,7 @@ function viewJoin(){
         ${fl("j-pw","Password",`<input id="j-pw" name="pw" type="password" minlength="8" required autocomplete="new-password"><div class="hint">8 or more characters.</div>`)}
         <label class="chkl"><input type="checkbox" name="agree" required> <span>I agree to the <a href="#terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="#privacy" target="_blank" rel="noopener">Privacy Policy</a></span></label>
         <button class="btn primary block" type="submit">${t === "stallion" ? "Create station account" : t === "vet" ? "Create vet account" : "Start membership"}</button>
-        <p class="hint">${CLOUD_ON ? (t === "vet" ? "After you confirm your email, add each barn with the code its owner gives you. Billing starts at launch; until then the Veterinary plan is free." : "Your barn is private to you and the people you invite. Billing starts at launch; until then every plan is free.") : "Preview: this sets up your barn profile here and your password isn't saved. Secure sign-in and billing arrive with launch."}</p></form></div></section></div>`;
+        <p class="hint">${CLOUD_ON ? (t === "vet" ? (BILLING_ON ? "After you confirm your email you'll subscribe through Stripe, then add each barn with the code its owner gives you." : "After you confirm your email, add each barn with the code its owner gives you. Billing starts at launch; until then the Veterinary plan is free.") : (BILLING_ON ? "Your barn is private to you and the people you invite. Start free; pick a paid plan under Account → Membership when you need more horses." : "Your barn is private to you and the people you invite. Billing starts at launch; until then every plan is free.")) : "Preview: this sets up your barn profile here and your password isn't saved. Secure sign-in and billing arrive with launch."}</p></form></div></section></div>`;
 }
 function authSheet(mode){
   let rem = ""; try { rem = localStorage.getItem("marebook-remember") || ""; } catch(_){}
@@ -4267,6 +4282,31 @@ document.addEventListener("change", ev => {
 const CFG = window.MAREBOOK_CONFIG || {};
 const CLOUD_ON = !window.claude && !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
 let sb = null, cloud = false, barnId = null, myBarns = [], pendingBarns = [], barnMembers = [], adminRows = null, cloudErr = "";
+// Billing: set `billing: true` in config.js once Stripe is wired (see README). Until then every plan is free.
+const BILLING_ON = CLOUD_ON && CFG.billing === true;
+let subs = [];
+const liveSub = s => s && ["active","trialing","past_due"].includes(s.status);
+const barnSub = () => subs.find(x => x.kind === "plan" && x.barn_id === barnId && liveSub(x)) || null;
+const mySub = kind => subs.find(x => x.kind === kind && x.user_id === (me && me.id) && liveSub(x)) || null;
+async function loadSubs(){ if (!cloud) return; try { const {data} = await sb.from("subscriptions").select("*"); subs = data || []; } catch(_){ subs = []; } }
+async function billingCall(fn, body){
+  const h = {"content-type":"application/json"}; try { const ss = (await sb.auth.getSession()).data.session; if (ss) h.authorization = "Bearer " + ss.access_token; } catch(_){}
+  const r = await fetch("/.netlify/functions/" + fn, {method:"POST", headers:h, body:JSON.stringify(body || {})});
+  let j = {}; try { j = await r.json(); } catch(_){}
+  if (!r.ok) throw new Error(j.error || (r.status === 404 ? "Billing isn't set up on this site yet" : "Billing request failed"));
+  return j;
+}
+async function startCheckout(tier, interval){
+  if (!BILLING_ON) return false;
+  toast("Opening secure checkout…");
+  try { const {url} = await billingCall("checkout", {tier, interval: interval || "month", barnId: ["vet","listing"].includes(tier) ? undefined : barnId}); location.href = url; }
+  catch(e){ toast(e.message); }
+  return true;
+}
+async function openBillingPortal(){
+  toast("Opening billing…");
+  try { const {url} = await billingCall("billing-portal", {barnId: isVetAcct() ? undefined : barnId}); location.href = url; } catch(e){ toast(e.message); }
+}
 let CLOUD_MEDIA = "";
 const REM_KEY = "marebook-remember-session";
 const remember = () => { try { return localStorage.getItem(REM_KEY) !== "0"; } catch(_){ return true; } };
@@ -4379,9 +4419,11 @@ async function enterCloud(u){
   CLOUD_MEDIA = "private";
   for (const c of COLLS) S[c] = {};
   qLoad(); const cached = cacheLoad(); if (cached){ ready = true; render(); }
-  await loadMembers(); await loadBarnData();
+  await loadMembers(); await loadBarnData(); await loadSubs();
+  if (/[?&]billing=success/.test(location.search)){ try { history.replaceState(null, "", location.pathname + (location.hash || "#plans")); } catch(_){} toast("Payment received. Your plan updates in a moment."); setTimeout(async () => { await loadSubs(); render(); }, 4000); }
+  else if (/[?&]billing=cancel/.test(location.search)){ try { history.replaceState(null, "", location.pathname + (location.hash || "#plans")); } catch(_){} toast("Checkout cancelled. Your plan is unchanged."); }
   if (fresh){ const acc = {kind:"member", type: meta.type || "mare", ranch: meta.ranch || "", contact: meta.contact || "", position: meta.position || "Owner", email:u.email, phone: meta.phone || "", address: meta.address || "", plan: meta.plan || (meta.type === "vet" ? "vet" : "bronze"), city: meta.city || "", license: meta.license || ""};
-    cloudWrite("up", "settings", "account", acc); if ((acc.type === "mare" || acc.type === "vet") && acc.plan) cloudWrite("up", "settings", "plan", {tier:acc.plan, updatedBy:me.id}); }
+    cloudWrite("up", "settings", "account", acc); if (!BILLING_ON && (acc.type === "mare" || acc.type === "vet") && acc.plan) cloudWrite("up", "settings", "plan", {tier:acc.plan, updatedBy:me.id}); }
   ready = true; ui.authed = true; subscribeBarn(); flushQueue();
   $("#banner").hidden = true; $("#banner").textContent = "";
   render(); refreshHeat();
@@ -4478,7 +4520,7 @@ async function importBackupFile(file){
 }
 async function leaveCloud(){
   try { if (rtChan) sb.removeChannel(rtChan); } catch(_){}
-  cloud = false; barnId = null; myBarns = []; pendingBarns = []; barnMembers = []; for (const k of Object.keys(SIGNED)){ delete SIGNED[k]; delete LURL[k]; } adminRows = null; queue = [];
+  cloud = false; barnId = null; myBarns = []; pendingBarns = []; barnMembers = []; subs = []; for (const k of Object.keys(SIGNED)){ delete SIGNED[k]; delete LURL[k]; } adminRows = null; queue = [];
   for (const c of COLLS) S[c] = {}; ready = true; canWrite = true; me = {id:null};
   try { await loadListingsAnon(); } catch(_){}
 }
@@ -4547,6 +4589,8 @@ document.addEventListener("click", async ev => {
 });
 document.addEventListener("click", async ev => {
   const el = ev.target.closest("[data-act]"); if (!el || !cloud) return;
+  if (el.dataset.act === "billing-portal"){ await openBillingPortal(); return; }
+  if (el.dataset.act === "vet-checkout"){ await startCheckout("vet", el.dataset.interval || "month"); return; }
   if (el.dataset.act === "vet-join-barn"){
     const code = ($("#vJoinCode").value || "").replace(/[^a-z0-9]/gi, ""); if (code.length < 6){ toast("Enter the barn's code"); return; }
     const {data, error} = await sb.rpc("join_barn", {code, as_role:"Vet"}); if (error){ toast(error.message || "Couldn't add the barn"); return; }
