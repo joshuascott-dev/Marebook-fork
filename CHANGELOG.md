@@ -1,5 +1,30 @@
 # Changelog
 
+## v17 · New brand: the Marebook wordmark, navy and teal
+- **Logo.** The horizontal Marebook wordmark (mare and foal, with the three-cell embryo in the second O) is now the logo everywhere: header, footer, log-in, install card, browser tab, home-screen icon and link previews. It is drawn as vector artwork, so it stays sharp at any size, and it turns white on dark backgrounds. Logo files for other uses are in `icons/` (`marebook-logo.svg`, `marebook-logo-white.svg`).
+- **Colours.** The whole app moved from black, teal and gold to the logo's navy and teal: buttons, rings, the foaling wheel, calendar, chips and the frosted-glass, light and dark themes.
+- **Header.** A light bar that carries the full-colour logo (navy in dark mode).
+- **Type.** Headings and figures use Montserrat, the weight of the wordmark; text stays in Manrope.
+- **App icon.** White mare and teal foal on navy. Phones that already installed Marebook pick up the new icon when the app is reinstalled.
+- Fixed: "Purchase shipment" and "Stallion profile" did nothing on a stallion's page and on a mare's breeding card.
+
+## v16 · The ring, a new front page, a vet portal built for rounds
+- **The ring.** Every mare is drawn as a ring with an orb, like the logo. A pregnant mare's ring fills toward day 340, with the foaling window (day 320 on) in gold. An open mare's ring is her heat cycle, with the heat window in gold. The orb is today.
+  - **Home** opens with the herd as a row of rings, most urgent first: close to foaling, in heat, then by due date. Tap one to open her.
+  - **Mare profile** shows her ring with the due date, days to go and the next step.
+  - **Horses** and the **vet portal** show a small ring on every mare.
+- **Front page.** The hero is a working foaling wheel: pick an ovulation date (or drag the slider) and the calendar ring turns, the due date and foaling-window verdict update, and the schedule Marebook would write appears underneath. Below it: what the barn manager sees, what the vet sees, the feature list, stallions, pricing.
+- **Vet portal.** Rounds come first. Every row shows the mare's last exam findings. Barns are filter chips when there is more than one. The mare table is now a list that reads on a phone.
+- **Easier to use in the barn.** Checkboxes are bigger with a wider tap area. Small labels are sentence case instead of spaced capitals. Dates and money use the same typeface as the rest of the text.
+- **Frosted glass.** Hairlines and checkboxes are visible again in the glass theme; branded buttons keep their colour; the public pages sit on the night background with glass panels.
+## v15.1 · Security hardening
+- **Files are private.** Photos, videos and documents are no longer open to anyone with the link. The app opens them through links that expire after an hour. A listed stallion's photos, video and pedigree stay public with his listing.
+- **Joining a barn needs the owner's approval.** Entering a barn's code now files a request. The person sees nothing until the owner approves them on the Team page (and picks their role). Home tells the owner when someone is waiting.
+- **Join codes** are 10 characters instead of 6, lock out after five wrong tries an hour, and the owner can set a new one from Account.
+- **Public forms** (sign-up, Contact us) accept five messages an hour from one address and refuse oversized messages.
+- **Database:** helper functions moved out of the public API; record size, barn count and upload types are capped; the barn's code can't be edited directly. Re-run `supabase/schema.sql` to upgrade.
+- Fixed: receipt images and links did not open for signed-in members.
+
 ## v15 · Nobody loses their preview barn
 - **"Your barn is still here":** the log-in and join screens now tell anyone whose device holds horses from the preview that they're safe and will be offered to bring them in after logging in.
 - **Download a backup:** one tap saves the whole preview barn to a file, before or after logging in.
