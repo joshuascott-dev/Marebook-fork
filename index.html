@@ -1,89 +1,102 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Marebook · Never miss a breeding milestone again</title>
 <meta name="description" content="Marebook: mare, foal and stallion records with a breeding calendar that runs itself. Made in Weatherford, Texas.">
-<meta name="theme-color" content="#0a0e10">
-<meta property="og:title" content="Marebook"><meta property="og:description" content="Never miss a breeding milestone again. Mare, foal and stallion records with a calendar that runs itself."><meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0e10'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%232c8c8f' stroke-width='3'/%3E%3Ccircle cx='17' cy='44' r='7' fill='%233aa7d6'/%3E%3Ctext x='35' y='41' text-anchor='middle' font-family='Georgia,serif' font-size='26' fill='%23e8eced'%3EM%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#04132d" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Marebook"><meta property="og:description" content="Never miss a breeding milestone again. Mare, foal and stallion records with a calendar that runs itself."><meta property="og:type" content="website"><meta property="og:image" content="https://www.marebook.com/icons/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml"><link rel="alternate icon" href="icons/icon-192.png" type="image/png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Marebook">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<style>:root{color-scheme:light}body{margin:0;background:#f5f3ee}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
+<style>:root{color-scheme:light}body{margin:0;background:#f3f7fb}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&family=Pinyon+Script&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
 /* Layout: one-column phone app — sticky brand bar, scrolling view, fixed bottom tab bar; bottom sheets for forms. Widens to a centered 720px column on desktop. */
-/* Brand: Marebook logo — night black, teal ring, silver lettering, blue orb; antique gold for luxury accents. */
 :root{
-  --bg:#f5f3ee; --surface:#ffffff; --sunk:#ece9e2; --ink:#111618; --muted:#5d666a; --line:#dfdad0;
-  --accent:#1d6a6e; --accent-ink:#ffffff; --soft:#e2eeee;
-  --brass:#8c6a2c; --brass-soft:#f3ecdc;
-  --warn:#b4532a; --warn-soft:#f7e6dc; --danger:#a83232; --ok:#2f7a55;
-  --night:#0a0e10; --night-2:#121a1d; --night-ink:#e8eced; --night-muted:#93a0a5; --night-line:#1f2c31;
-  --silver:#c6cdd2; --ring:#2c8c8f; --orb:#2e93c4; --gold:#b8924c;
-  --shadow:0 1px 2px rgb(16 22 24 / .04), 0 12px 32px -20px rgb(16 22 24 / .28);
-  --f-display:"Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  /* Brand: the navy and teal of the Marebook wordmark. */
+  --bg:#f3f7fb; --surface:#ffffff; --sunk:#e8eff7; --ink:#0a1f44; --muted:#51617e; --line:#d8e2ee;
+  --accent:#012556; --accent-ink:#ffffff; --soft:#dff7f3;
+  --brass:#067a6e; --brass-soft:#dff7f3;
+  --warn:#b4532a; --warn-soft:#f9e8de; --danger:#a83232; --ok:#1f7a55;
+  --night:#04183a; --night-2:#0a2552; --night-ink:#eaf1fb; --night-muted:#a3b5d4; --night-line:#17325f;
+  --silver:#c9d6e8; --ring:#05d6ba; --orb:#06b8a3; --gold:#05d6ba;
+  --logo-ink:#012556; --logo-teal:#05d6ba; --logo-rim:#8fddd3; --logo-cell:#06b8a3;
+  --shadow:0 1px 2px rgb(1 37 86 / .05), 0 12px 32px -20px rgb(1 37 86 / .3);
+  --f-display:"Montserrat", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --f-body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --f-mono:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif; /* figures and dates use the text face */
   --r:14px;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0b0f11; --surface:#141a1d; --sunk:#0f1517; --ink:#e8ecee; --muted:#9aa5aa; --line:#243035;
-  --accent:#5db6b8; --accent-ink:#061012; --soft:#12292b;
-  --brass:#d3ae66; --brass-soft:#2a2416;
-  --warn:#e8915e; --warn-soft:#2f2019; --danger:#e77272; --ok:#6fc596;
+  --bg:#04132d; --surface:#0a2149; --sunk:#071a3a; --ink:#eaf1fb; --muted:#9fb2d3; --line:#1b3563;
+  --accent:#19e3cf; --accent-ink:#03142f; --soft:rgb(25 227 207 / .14);
+  --brass:#7fe9dc; --brass-soft:rgb(25 227 207 / .12);
+  --warn:#f0a070; --warn-soft:rgb(240 160 112 / .16); --danger:#f08080; --ok:#6fd3a0;
+  --gold:#dfe9f7; --ring:#19e3cf; --logo-ink:#ffffff; --logo-teal:#19e3cf; --logo-rim:#a8efe6; --logo-cell:#0fc7b2;
   --shadow:0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -20px rgb(0 0 0 / .6); color-scheme:dark }}
 :root[data-theme="dark"]{
-  --bg:#0b0f11; --surface:#141a1d; --sunk:#0f1517; --ink:#e8ecee; --muted:#9aa5aa; --line:#243035;
-  --accent:#5db6b8; --accent-ink:#061012; --soft:#12292b;
-  --brass:#d3ae66; --brass-soft:#2a2416;
-  --warn:#e8915e; --warn-soft:#2f2019; --danger:#e77272; --ok:#6fc596;
+  --bg:#04132d; --surface:#0a2149; --sunk:#071a3a; --ink:#eaf1fb; --muted:#9fb2d3; --line:#1b3563;
+  --accent:#19e3cf; --accent-ink:#03142f; --soft:rgb(25 227 207 / .14);
+  --brass:#7fe9dc; --brass-soft:rgb(25 227 207 / .12);
+  --warn:#f0a070; --warn-soft:rgb(240 160 112 / .16); --danger:#f08080; --ok:#6fd3a0;
+  --gold:#dfe9f7; --ring:#19e3cf; --logo-ink:#ffffff; --logo-teal:#19e3cf; --logo-rim:#a8efe6; --logo-cell:#0fc7b2;
   --shadow:0 1px 2px rgb(0 0 0 / .3), 0 12px 32px -20px rgb(0 0 0 / .6); color-scheme:dark }
 
 /* Frosted glass: translucent surfaces with blur over a soft tinted backdrop. Picked in Account → Appearance. */
 :root[data-theme="glass"]{
-  --bg:#e9eef0; --surface:rgb(255 255 255 / .55); --sunk:rgb(255 255 255 / .35); --ink:#10181b; --muted:#53636a; --line:rgb(255 255 255 / .65);
-  --accent:#1d6a6e; --accent-ink:#ffffff; --soft:rgb(29 106 110 / .12);
-  --brass:#8c6a2c; --brass-soft:rgb(184 146 76 / .16);
-  --warn-soft:rgb(180 83 42 / .14);
-  --shadow:0 1px 0 rgb(255 255 255 / .6) inset, 0 16px 40px -22px rgb(16 22 24 / .35);
-  --glass-blur:blur(18px) saturate(1.5);
+  --bg:#eaf1f8; --surface:rgb(255 255 255 / .6); --sunk:rgb(255 255 255 / .4); --ink:#0a1f44; --muted:#48587a; --line:rgb(1 37 86 / .11); --glass-edge:rgb(255 255 255 / .75);
+  --accent:#012556; --accent-ink:#ffffff; --soft:rgb(5 214 186 / .14);
+  --brass:#067a6e; --brass-soft:rgb(5 214 186 / .14);
+  --warn:#b4532a; --warn-soft:rgb(180 83 42 / .14); --danger:#a83232; --ok:#1f7a55;
+  --gold:#05d6ba; --ring:#05d6ba; --logo-ink:#012556; --logo-teal:#05d6ba; --logo-rim:#8fddd3; --logo-cell:#06b8a3;
+  --shadow:0 1px 0 rgb(255 255 255 / .65) inset, 0 16px 40px -22px rgb(1 37 86 / .35);
+  --glass-blur:blur(18px) saturate(1.5); color-scheme:light
 }
 @media (prefers-color-scheme: dark){ :root[data-theme="glass"]{
-  --bg:#0c1215; --surface:rgb(255 255 255 / .07); --sunk:rgb(255 255 255 / .05); --ink:#e8ecee; --muted:#9aa5aa; --line:rgb(255 255 255 / .14);
-  --accent:#5db6b8; --accent-ink:#061012; --soft:rgb(93 182 184 / .16);
-  --brass:#d3ae66; --brass-soft:rgb(211 174 102 / .16);
-  --warn:#e8915e; --warn-soft:rgb(232 145 94 / .16); --danger:#e77272; --ok:#6fc596;
+  --bg:#04132d; --surface:rgb(255 255 255 / .07); --sunk:rgb(255 255 255 / .05); --ink:#eaf1fb; --muted:#9fb2d3; --line:rgb(255 255 255 / .12); --glass-edge:rgb(255 255 255 / .16);
+  --accent:#19e3cf; --accent-ink:#03142f; --soft:rgb(25 227 207 / .16);
+  --brass:#7fe9dc; --brass-soft:rgb(25 227 207 / .14);
+  --warn:#f0a070; --warn-soft:rgb(240 160 112 / .16); --danger:#f08080; --ok:#6fd3a0;
+  --gold:#dfe9f7; --ring:#19e3cf; --logo-ink:#ffffff; --logo-teal:#19e3cf; --logo-rim:#a8efe6; --logo-cell:#0fc7b2;
   --shadow:0 1px 0 rgb(255 255 255 / .08) inset, 0 16px 40px -22px rgb(0 0 0 / .7); color-scheme:dark }}
 :root[data-theme="glass"] body{background:
-  radial-gradient(900px 600px at 8% -10%, rgb(44 140 143 / .38), transparent 60%),
-  radial-gradient(700px 500px at 100% 20%, rgb(46 147 196 / .3), transparent 60%),
-  radial-gradient(600px 400px at 20% 60%, rgb(198 205 210 / .35), transparent 60%),
-  radial-gradient(800px 600px at 50% 110%, rgb(184 146 76 / .24), transparent 60%),
+  radial-gradient(900px 620px at 6% -12%, rgb(5 214 186 / .26), transparent 60%),
+  radial-gradient(760px 520px at 104% 14%, rgb(1 37 86 / .2), transparent 62%),
+  radial-gradient(620px 420px at 16% 64%, rgb(143 221 211 / .3), transparent 60%),
+  radial-gradient(820px 600px at 60% 112%, rgb(38 104 214 / .16), transparent 60%),
   var(--bg);background-attachment:fixed}
+@media (prefers-color-scheme: dark){ :root[data-theme="glass"] body{background:
+  radial-gradient(900px 620px at 6% -12%, rgb(25 227 207 / .2), transparent 60%),
+  radial-gradient(760px 520px at 104% 14%, rgb(38 104 214 / .26), transparent 62%),
+  radial-gradient(820px 600px at 60% 112%, rgb(25 227 207 / .12), transparent 60%),
+  var(--bg);background-attachment:fixed} }
 :root[data-theme="glass"] .card,:root[data-theme="glass"] .list,:root[data-theme="glass"] .welcome,:root[data-theme="glass"] .fold,:root[data-theme="glass"] .kpi,:root[data-theme="glass"] .howto,:root[data-theme="glass"] .aud button{
-  background:var(--surface);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-color:var(--line)}
-:root[data-theme="glass"] .sheet{background:rgb(255 255 255 / .72);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--line);border-bottom:0}
-@media (prefers-color-scheme: dark){ :root[data-theme="glass"] .sheet{background:rgb(20 26 29 / .72)} }
-:root[data-theme="glass"] .scrim{background:rgb(10 14 16 / .25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-:root[data-theme="glass"] .top{background:rgb(10 14 16 / .78);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom-color:rgb(255 255 255 / .1)}
-:root[data-theme="glass"] .tabs{background:var(--surface);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-top-color:var(--line)}
-:root[data-theme="glass"] .btn,:root[data-theme="glass"] .field input,:root[data-theme="glass"] .field select,:root[data-theme="glass"] .field textarea,:root[data-theme="glass"] .barn-pick{background:var(--sunk);border-color:var(--line)}
+  background:var(--surface);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-color:var(--glass-edge)}
+:root[data-theme="glass"] .sheet{background:rgb(255 255 255 / .72);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid var(--glass-edge);border-bottom:0}
+@media (prefers-color-scheme: dark){ :root[data-theme="glass"] .sheet{background:rgb(8 28 64 / .72)} }
+:root[data-theme="glass"] .scrim{background:rgb(4 24 58 / .25);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+:root[data-theme="glass"] .top{background:rgb(255 255 255 / .74);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom-color:var(--glass-edge)}
+@media (prefers-color-scheme: dark){ :root[data-theme="glass"] .top{background:rgb(4 19 45 / .74);border-bottom-color:rgb(255 255 255 / .1)} }
+:root[data-theme="glass"] .tabs{background:var(--surface);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-top-color:var(--glass-edge)}
+:root[data-theme="glass"] .btn,:root[data-theme="glass"] .field input,:root[data-theme="glass"] .field select,:root[data-theme="glass"] .field textarea,:root[data-theme="glass"] .barn-pick{background:var(--sunk);border-color:var(--glass-edge)}
+:root[data-theme="glass"] .field input,:root[data-theme="glass"] .field select,:root[data-theme="glass"] .field textarea{border-color:color-mix(in srgb,var(--ink) 18%,transparent)}
+:root[data-theme="glass"] .mare,:root[data-theme="glass"] .big-gest{background:var(--surface);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-color:var(--glass-edge)}
 :root[data-theme="glass"] .btn.primary{background:var(--accent);border-color:transparent}
-:root[data-theme="glass"] .hero-x{background:radial-gradient(900px 440px at 12% -10%,rgb(44 140 143 / .38),transparent 60%),radial-gradient(640px 320px at 95% 110%,rgb(46 147 196 / .26),transparent 60%),rgb(10 14 16 / .62);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom:1px solid rgb(255 255 255 / .12)}
-:root[data-theme="glass"] .hero-x .ring-deco{border-color:rgb(198 230 232 / .45)}
-:root[data-theme="glass"] .cta{background:radial-gradient(700px 300px at 0% 0%,rgb(44 140 143 / .4),transparent 60%),rgb(10 14 16 / .66);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:1px solid rgb(255 255 255 / .12)}
-:root[data-theme="glass"] .feature,:root[data-theme="glass"] .plan,:root[data-theme="glass"] .tile,:root[data-theme="glass"] .stud2,:root[data-theme="glass"] .thanks{background:var(--surface);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-color:var(--line)}
-:root[data-theme="glass"] .pub .btn.on-dark{background:rgb(255 255 255 / .12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgb(255 255 255 / .25)}
-:root[data-theme="glass"] .logo{border-radius:16px;border:1px solid rgb(255 255 255 / .14);box-shadow:0 10px 30px -14px rgb(0 0 0 / .7)}
-:root[data-theme="glass"] .brand .logo{border-radius:10px}
-:root[data-theme="glass"] .banner{background:rgb(184 146 76 / .14);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+:root[data-theme="glass"] .btn.teal{background:var(--ring);border-color:transparent;color:#03142f}
+:root[data-theme="glass"] .btn.link{background:none;border-color:transparent}
+:root[data-theme="glass"] .hero-x{background:radial-gradient(760px 520px at 82% 30%,rgb(38 104 214 / .2),transparent 62%),radial-gradient(900px 520px at 4% -12%,rgb(5 214 186 / .36),transparent 60%),var(--night);border-bottom:1px solid rgb(255 255 255 / .08)}
+:root[data-theme="glass"] .hero-x .ring-deco{border-color:rgb(201 214 232 / .45)}
+:root[data-theme="glass"] .cta{background:radial-gradient(700px 300px at 0% 0%,rgb(5 214 186 / .4),transparent 60%),radial-gradient(500px 300px at 100% 100%,rgb(38 104 214 / .22),transparent 60%),var(--night);border:1px solid rgb(255 255 255 / .1)}
+:root[data-theme="glass"] .feature,:root[data-theme="glass"] .plan,:root[data-theme="glass"] .tile,:root[data-theme="glass"] .stud2,:root[data-theme="glass"] .thanks{background:var(--surface);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-color:var(--glass-edge)}
+:root[data-theme="glass"] .pub .btn.on-dark,.hero-w .btn.on-dark{background:rgb(255 255 255 / .12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-color:rgb(255 255 255 / .25)}
+:root[data-theme="glass"] .banner{background:rgb(143 221 211 / .14);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
   :root[data-theme="glass"]{--surface:rgb(255 255 255 / .88);--sunk:rgb(255 255 255 / .7)}
-  @media (prefers-color-scheme: dark){ :root[data-theme="glass"]{--surface:rgb(20 26 29 / .9);--sunk:rgb(20 26 29 / .8)} }
+  @media (prefers-color-scheme: dark){ :root[data-theme="glass"]{--surface:rgb(8 28 64 / .9);--sunk:rgb(8 28 64 / .8)} }
 }
 
 *{box-sizing:border-box}
@@ -167,6 +180,44 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;text-wrap:balance
 .pill.foaled{background:var(--warn-soft);color:var(--warn)}
 .tag{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brass);border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:2px}
 .gest{display:grid;gap:5px}
+/* The ring: every mare's place in her pregnancy or heat cycle, drawn like the logo's ring and orb. */
+:root{--ring-track:color-mix(in srgb,var(--ink) 11%,transparent)}
+.ring{position:relative;display:inline-grid;place-items:center;flex:none;--rs:66px;width:var(--rs);height:var(--rs)}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ring circle{fill:none}
+.ring .rt{stroke:var(--ring-track);stroke-width:7}
+.ring .rw{stroke:var(--gold);stroke-width:7;opacity:.5}
+.ring .rp{stroke:var(--accent);stroke-width:7;stroke-linecap:round}
+.ring.watch .rp{stroke:var(--warn)}
+.ring.heat .rw{opacity:1}
+.ring .ro{fill:url(#orbGrad);stroke:var(--bg);stroke-width:1.5}
+.ring-c{position:relative;display:grid;justify-items:center;line-height:1;text-align:center}
+.ring-c b{font-family:var(--f-display);font-weight:600;font-size:calc(var(--rs)*.36);font-variant-numeric:lining-nums}
+.ring-c small{font-size:max(9.5px,calc(var(--rs)*.13));color:var(--muted);font-weight:600;margin-top:2px}
+.ring.k-idle .ring-c b,.ring.heat .ring-c b{font-family:var(--f-body);font-size:calc(var(--rs)*.185);font-weight:700}
+.ring.k-idle .ring-c b{color:var(--muted)}
+.ring-sm{--rs:38px}.ring-md{--rs:66px}.ring-lg{--rs:132px}
+.ring-sm .rt,.ring-sm .rw,.ring-sm .rp{stroke-width:9}
+.ring-sm .ring-c b{font-size:14px}
+.ring-lg .rt,.ring-lg .rw,.ring-lg .rp{stroke-width:5.5}
+.ring-lg .ro{r:5.5}
+.herd{display:flex;gap:2px;margin-top:12px;padding:2px 0 6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+.herd::-webkit-scrollbar{display:none}
+.herd-m{flex:none;width:94px;display:grid;justify-items:center;align-content:start;gap:7px;padding:10px 4px 8px;border:0;background:none;border-radius:16px;scroll-snap-align:start;text-align:center;color:inherit}
+.herd-m b{font-size:12.5px;font-weight:600;line-height:1.2;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.herd-m>span:last-child{font-size:11.5px;color:var(--muted);margin-top:-3px}
+.herd-m:hover,.herd-m:focus-visible{background:var(--sunk)}
+.herd-m:last-child{margin-right:28px}
+.big-gest .bg-top{display:flex;gap:16px;align-items:center}
+.big-gest .bg-t{display:grid;gap:4px;min-width:0}
+.big-gest .bg-t p{margin:0;font-size:14px;color:var(--muted);line-height:1.45}
+.big-gest .bg-t p b{color:var(--ink);font-weight:600}
+.big-gest .d{font-size:30px;font-weight:600}
+.gest-row{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--muted)}
+.gest-row b{color:var(--ink);font-weight:600}
+.chk{position:relative;width:28px;height:28px;border-radius:9px;border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.chk::after{content:"";position:absolute;inset:-9px}
+.chk svg{width:16px;height:16px}
 .gest-bar{position:relative;height:8px;border-radius:4px;background:var(--sunk);overflow:visible}
 .gest-bar span{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--accent)}
 .gest-bar.watch span{background:var(--warn)}
@@ -358,6 +409,20 @@ h1,h2,h3{font-family:var(--f-display);font-weight:700;margin:0;text-wrap:balance
 .fac b{font-family:var(--f-display);font-size:19px} .fac[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--soft)} .fac .warn-t{color:var(--warn);font-weight:700}
 .vrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer;font-size:14.5px}
 .vrow:last-child{border-bottom:0} .vrow>span:nth-child(2){flex:1} .vrow:hover{background:var(--sunk)}
+.vrow small{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.vrow{padding:13px 12px;min-height:52px}
+.vm{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.vm:last-child{border-bottom:0}.vm:hover{background:var(--sunk)}
+.vm-b{display:grid;gap:3px;min-width:0}
+.vm-n{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vm-n b{font-size:15.5px}
+.vm-s{font-size:13px;color:var(--muted)}
+.vm-x{font-size:13.5px;line-height:1.4}
+.vm-x i{font-style:normal;color:var(--muted)}
+.vm .chip{justify-self:start;margin-top:2px}
+.fac-pick{display:flex;gap:8px;flex-wrap:wrap}
+.fac-pick .fac{display:inline-flex;gap:8px;align-items:baseline;padding:9px 14px;border-radius:999px;min-height:42px}
+.fac-pick .fac b{font-family:var(--f-body);font-size:14px;font-weight:600}
 .vtbl tbody tr{cursor:pointer} .tbl.vtbl th,.tbl.vtbl td{text-align:left;font-family:var(--f-body);white-space:normal;vertical-align:top} .tbl.vtbl{min-width:860px} .tbl.vtbl td:first-child{min-width:130px}
 .shipcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0} .shipcal .dow{font-size:11px;color:var(--muted);text-align:center;font-weight:700}
 .shipcal .sd{border:1px solid var(--line);border-radius:8px;padding:5px 4px;min-height:54px;font-size:11.5px;display:grid;align-content:start;gap:2px;background:var(--surface)} .shipcal .sd b{font-size:13px}
@@ -499,7 +564,7 @@ html,body{overflow-x:clip}
 body{font-size:15px;letter-spacing:.003em}
 h1,h2,h3{font-weight:600;letter-spacing:-.01em}
 h2{font-size:24px} .sec-h h2{font-size:24px}
-.eyebrow{letter-spacing:.16em;color:var(--brass)}
+.eyebrow{letter-spacing:.01em;text-transform:none;font-size:13px;font-weight:600;color:var(--brass)}
 .mare-h h3,.stud-h h3{font-size:23px}
 .list,.mare,.stud,.order,.feature,.plan,.tile,.profile,.howto,.kpis,.hbars,.months,.tbl-wrap,.pl,.big-gest,.welcome{box-shadow:var(--shadow)}
 .btn{border-radius:10px;transition:background .15s,border-color .15s,filter .15s,transform .1s}
@@ -508,29 +573,28 @@ h2{font-size:24px} .sec-h h2{font-size:24px}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .btn.primary:hover{filter:brightness(1.1)}
 .btn.block{width:100%;padding:12px 16px;font-size:15px}
-.btn.on-dark{background:transparent;border-color:#34454c;color:var(--night-ink)}
+.btn.on-dark{background:transparent;border-color:#2a4576;color:var(--night-ink)}
 .btn.on-dark:hover{border-color:var(--silver)}
 .btn.teal{background:var(--ring);border-color:var(--ring);color:#fff}
 .btn.gold{background:transparent;border-color:var(--gold);color:var(--gold)}
-.btn.gold:hover{background:var(--gold);color:#17130b}
+.btn.gold:hover{background:var(--gold);color:#04183a}
 a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .pagebar{border-bottom:1px solid var(--line);padding-bottom:16px;margin-top:26px}
 .pagebar h1{font-size:clamp(32px,4.6vw,44px);font-weight:600;line-height:1.05}
-.crumbs{letter-spacing:.14em}
+.crumbs{letter-spacing:.01em;text-transform:none;font-size:13px;font-weight:600}
 .fchip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .seg button[aria-pressed="true"]{box-shadow:0 1px 3px rgb(0 0 0 / .12)}
 .seg.sm{margin:0} .seg.sm button{padding:5px 10px;font-size:12.5px}
 .icon-btn.sm{width:30px;height:30px;border-radius:8px}
 .icon-btn.sm svg{width:15px;height:15px}
-.banner{border:1px solid rgb(184 146 76 / .35)}
+.banner{border:1px solid rgb(143 221 211 / .35)}
 /* header */
 .top{background:var(--night);color:var(--night-ink);border-bottom:1px solid var(--night-line)}
 .top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,transparent,var(--ring) 30%,var(--ring) 70%,transparent);opacity:.55}
 .top-in{padding:6px 16px;min-height:62px}
 .brand{color:var(--night-ink)}
-.brand .logo{height:48px;width:auto;display:block}
 .top-acts{display:flex;gap:8px;align-items:center}
-.me{border-color:#34454c}
+.me{border-color:#2a4576}
 @media (min-width:900px){
   .topnav{margin-left:18px;gap:0}
   .topnav button{color:var(--night-muted);border-radius:0;padding:21px 10px;font-size:13px;letter-spacing:.02em}
@@ -539,13 +603,12 @@ a.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
   .menu-btn{display:none!important}
 }
 @media (max-width:899px){.hide-sm{display:none!important}}
-.menu-btn{background:transparent;border-color:#34454c;color:var(--night-ink)}
+.menu-btn{background:transparent;border-color:#2a4576;color:var(--night-ink)}
 .menu-list{display:grid;gap:4px}
 .menu-list button{text-align:left;padding:14px 12px;border:0;border-bottom:1px solid var(--line);background:none;font-family:var(--f-display);font-size:24px;font-weight:600}
 /* footer */
 .site-foot{background:var(--night);color:var(--night-muted);margin-top:56px;border-top:1px solid var(--night-line)}
 .foot-in{max-width:1120px;margin:0 auto;padding:40px 16px 26px;display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
-.foot-brand .logo{height:60px;width:auto;display:block}
 .foot-brand p{margin:10px 0 0;font-size:13.5px;max-width:34ch;line-height:1.6}
 .foot-col{display:grid;gap:9px;align-content:start}
 .foot-col b{color:var(--night-ink);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:2px}
@@ -624,10 +687,10 @@ body.is-public .tabs, body.is-public .fab{display:none}
 .stud2:hover{transform:translateY(-2px);border-color:var(--accent)}
 .stud2-img{position:relative;aspect-ratio:16/10;background:radial-gradient(circle at 28% 30%,#1f5355,var(--night) 70%);display:grid;place-items:center;overflow:hidden}
 .stud2-img img{width:100%;height:100%;object-fit:cover}
-.stud2-img::after{content:"";position:absolute;width:62%;aspect-ratio:1;border:1px solid rgb(44 140 143 / .45);border-radius:50%}
+.stud2-img::after{content:"";position:absolute;width:62%;aspect-ratio:1;border:1px solid rgb(5 214 186 / .45);border-radius:50%}
 .stud2-img:has(img)::after{display:none}
 .mono-g{font-family:var(--f-display);font-size:46px;color:var(--silver);letter-spacing:.06em;position:relative;z-index:1}
-.feat{position:absolute;top:10px;left:10px;z-index:2;background:var(--gold);color:#17130b;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+.feat{position:absolute;top:10px;left:10px;z-index:2;background:var(--gold);color:#04183a;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
 .stud2-b{padding:14px 16px 16px;display:grid;gap:5px;align-content:start}
 .stud2-k{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);font-weight:700}
 .stud2 h3{font-size:24px}
@@ -642,19 +705,101 @@ body.is-public .tabs, body.is-public .fab{display:none}
 .portal p{margin:0}
 /* public site */
 .pub{display:grid;gap:64px}
-.hero-x{position:relative;margin:-8px calc(50% - 50vw) 0;padding:64px max(16px,calc(50vw - 544px)) 76px;background:radial-gradient(900px 440px at 12% -10%,rgb(44 140 143 / .32),transparent 60%),radial-gradient(640px 320px at 95% 110%,rgb(46 147 196 / .18),transparent 60%),var(--night);color:var(--night-ink);overflow:hidden;display:grid;gap:18px;justify-items:start}
-.hero-x .logo{height:clamp(104px,15vw,150px);width:auto}
+.hero-x{position:relative;margin:-8px calc(50% - 50vw) 0;padding:64px max(16px,calc(50vw - 544px)) 76px;background:radial-gradient(900px 440px at 12% -10%,rgb(5 214 186 / .32),transparent 60%),radial-gradient(640px 320px at 95% 110%,rgb(38 104 214 / .18),transparent 60%),var(--night);color:var(--night-ink);overflow:hidden;display:grid;gap:18px;justify-items:start}
 .hero-x h1{font-size:clamp(42px,7.2vw,80px);line-height:1;max-width:13ch;color:#fff;font-weight:500}
 .hero-x h1 em{font-style:italic;color:var(--silver)}
-.hero-x p{color:#b4c0c4;max-width:56ch;font-size:17px;line-height:1.65;margin:0}
+.hero-x p{color:#b8c8e2;max-width:56ch;font-size:17px;line-height:1.65;margin:0}
 .hero-x .eyebrow{color:var(--gold)}
 .hero-x.lite{padding-block:52px 56px}
 .hero-x.lite h1{font-size:clamp(38px,6vw,64px);max-width:16ch}
-.ring-deco{position:absolute;right:-140px;top:-120px;width:560px;aspect-ratio:1;border:1px solid rgb(44 140 143 / .35);border-radius:50%;pointer-events:none}
-.ring-deco::after{content:"";position:absolute;inset:70px;border:1px solid rgb(198 205 210 / .12);border-radius:50%}
-.ring-deco::before{content:"";position:absolute;left:62px;bottom:112px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c4f0ff,#3aa7d6 45%,#0b3b57);box-shadow:0 0 40px rgb(46 147 196 / .5)}
+.ring-deco{position:absolute;right:-140px;top:-120px;width:560px;aspect-ratio:1;border:1px solid rgb(5 214 186 / .35);border-radius:50%;pointer-events:none}
+.ring-deco::after{content:"";position:absolute;inset:70px;border:1px solid rgb(201 214 232 / .12);border-radius:50%}
+.ring-deco::before{content:"";position:absolute;left:62px;bottom:112px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#06b8a3,#06b8a3 45%,#8fddd3);box-shadow:0 0 40px rgb(38 104 214 / .5)}
 .rule{width:56px;height:1px;background:var(--gold)}
 .pub-sec{display:grid;gap:20px}
+/* ---------- landing: the foaling wheel hero and what follows ---------- */
+h1,h2,h3,.big-gest .d,.plan .price,.kpi .v,.fold-t b,.mock-h b{font-variant-numeric:lining-nums}
+.hero-w{position:relative;margin:-8px calc(50% - 50vw) 0;padding:52px max(16px,calc(50vw - 544px)) 64px;color:var(--night-ink);overflow:hidden;display:grid;gap:36px 56px;align-items:center;
+  background:radial-gradient(560px 560px at 74% 38%,rgb(38 104 214 / .3),transparent 66%),radial-gradient(900px 560px at 2% -14%,rgb(5 214 186 / .46),transparent 60%),radial-gradient(1000px 340px at 28% 104%,rgb(5 214 186 / .34),transparent 70%),radial-gradient(600px 300px at 92% 100%,rgb(143 221 211 / .2),transparent 65%),var(--night)}
+.hero-w .hw-copy{display:grid;gap:20px;justify-items:start;align-content:center}
+.hero-w h1{font-size:clamp(40px,6.6vw,74px);line-height:1;font-weight:500;letter-spacing:-.015em;color:#fff;max-width:13ch}
+.hero-w .lede{margin:0;color:#b8c8e2;font-size:clamp(16px,1.5vw,18px);line-height:1.6;max-width:46ch}
+.hero-w .fine{margin:0;color:#8fa3c6;font-size:13.5px}
+.hw{display:grid;gap:18px;justify-items:center}
+.hw-dial{position:relative;width:min(100%,460px);aspect-ratio:1}
+.hw-dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hw-dial text{font-family:var(--f-body);fill:#a3b5d4}
+.hw-dial .mo{font-size:12.5px;font-weight:600;letter-spacing:.04em}
+.hw-dial .mo.yr{fill:var(--gold)}
+.hw-dial .dy{font-size:10.5px;font-weight:600;fill:#8298bd}
+.hw-read{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:2px;pointer-events:none}
+.hw-read span{font-size:13px;color:#a3b5d4;font-weight:600}
+.hw-read b{font-family:var(--f-display);font-weight:500;font-size:clamp(40px,11vw,62px);line-height:1;color:#fff;font-variant-numeric:lining-nums}
+.hw-read em{font-style:normal;font-size:13px;line-height:1.35;max-width:17ch;color:#c9d6e8;margin-top:6px}
+.hw-read em.ok{color:#7fe9dc}.hw-read em.late{color:#8ff0e3}.hw-read em.out{color:#eaa07a}
+.glass-n{background:rgb(255 255 255 / .06);border:1px solid rgb(255 255 255 / .14);border-radius:18px;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 1px 0 rgb(255 255 255 / .08) inset,0 24px 60px -30px rgb(0 0 0 / .8)}
+.hw-ctl{width:min(100%,460px);padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center}
+.hw-ctl label{font-size:14px;font-weight:600;color:#dde7f5}
+.hw-ctl input[type=date]{justify-self:end;font:inherit;font-size:15px;font-weight:600;color:#fff;background:rgb(255 255 255 / .08);border:1px solid rgb(255 255 255 / .2);border-radius:10px;padding:8px 10px;color-scheme:dark;min-height:42px}
+.hw-ctl input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--ring);height:28px;margin:0}
+.hw-sched{grid-column:1/-1;list-style:none;margin:0;padding:6px 18px;display:grid}
+.hw-sched li{display:grid;grid-template-columns:124px 1fr;gap:14px;padding:11px 0;border-top:1px solid rgb(255 255 255 / .1);align-items:baseline}
+.hw-sched li:first-child{border-top:0}
+.hw-sched time{font-family:var(--f-display);font-size:21px;font-weight:600;color:#fff;font-variant-numeric:lining-nums;white-space:nowrap}
+.hw-sched span{font-size:14px;line-height:1.4;color:#b8c8e2}
+.hw-sched li.is-due time{color:#8ff0e3}
+@media (min-width:980px){
+  .hero-w{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);padding-block:64px 72px}
+  .hw-sched{grid-template-columns:repeat(7,minmax(0,1fr));padding:4px 6px}
+  .hw-sched li{grid-template-columns:1fr;gap:4px;padding:16px 14px;border-top:0;border-left:1px solid rgb(255 255 255 / .1);align-content:start}
+  .hw-sched li:first-child{border-left:0}
+  .hw-sched time{font-size:20px}
+  .hw-sched span{font-size:13px}
+}
+@media (max-width:520px){ .hw-dial .dy{display:none} .hw-dial .mo{font-size:14.5px} }
+.tbl{font-variant-numeric:tabular-nums}
+.hero-x h1 em{font-style:normal;color:inherit}
+.lp-h{display:grid;gap:10px;max-width:640px}
+.lp-h h2{font-size:clamp(30px,4.4vw,46px);line-height:1.05;font-weight:500}
+.lp-h p{margin:0;color:var(--muted);font-size:16.5px;line-height:1.6}
+.duo{display:grid;gap:44px}
+.duo-a{display:grid;gap:22px 56px;align-items:center}
+.duo-t{display:grid;gap:12px;justify-items:start}
+.duo-t h3{font-size:clamp(26px,3.2vw,34px);font-weight:500}
+.duo-t p{margin:0;color:var(--muted);font-size:16.5px;line-height:1.65;max-width:46ch}
+@media (min-width:900px){ .duo-a{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)} .duo-a.flip .duo-t{order:2} }
+.mock{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow);display:grid;gap:4px;-webkit-backdrop-filter:var(--glass-blur,none);backdrop-filter:var(--glass-blur,none)}
+:root[data-theme="glass"] .mock{border-color:var(--glass-edge)}
+.mock-h{display:flex;align-items:baseline;gap:10px;padding:0 4px 8px}
+.mock-h b{font-family:var(--f-display);font-size:24px;font-weight:600}
+.mock-h span{font-size:13px;color:var(--muted);margin-left:auto}
+.mock-rings{display:flex;gap:6px;padding:2px 0 10px;overflow:hidden}
+.mock-rings div{display:grid;justify-items:center;gap:6px;width:92px;flex:none;font-size:12px;font-weight:600;text-align:center;line-height:1.2}
+.mock-rings div span:last-child{font-weight:500;color:var(--muted);font-size:11.5px;margin-top:-3px}
+.mk{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-top:1px solid var(--line)}
+.mk i{width:26px;height:26px;border-radius:8px;border:2px solid color-mix(in srgb,var(--ink) 30%,transparent);display:grid;place-items:center}
+.mk.done i{background:var(--accent);border-color:var(--accent)}
+.mk.done i::after{content:"";width:11px;height:6px;border-left:2.5px solid var(--accent-ink);border-bottom:2.5px solid var(--accent-ink);transform:rotate(-45deg) translate(1px,-1px)}
+.mk b{font-size:15px;font-weight:600;display:block;line-height:1.3}
+.mk small{font-size:13px;color:var(--muted)}
+.mk.done b{color:var(--muted);text-decoration:line-through}
+.mk em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--accent);white-space:nowrap}
+.mk-g{font-size:13px;font-weight:700;color:var(--muted);padding:12px 4px 6px;border-top:1px solid var(--line)}
+.mk-g:first-of-type{border-top:0;padding-top:2px}
+.mk.v{grid-template-columns:1fr auto}
+.mk.v + .mk-g{margin-top:2px}
+.mock-f{font-size:13px;color:var(--brass);font-weight:600;padding:12px 4px 2px;border-top:1px solid var(--line)}
+.deflist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:0 56px}
+.def{display:grid;gap:6px 22px;padding:20px 0;border-top:1px solid var(--line)}
+.def h3{font-size:21px;font-weight:600}
+.def p{margin:0;color:var(--muted);font-size:15px;line-height:1.6}
+@media (min-width:560px){ .def{grid-template-columns:190px 1fr} }
+.pub{gap:84px}
+@media (max-width:700px){ .pub{gap:60px} }
+@media (prefers-reduced-motion:no-preference){
+  .hw-dial .arc{stroke-dasharray:var(--len) 1000;animation:hwdraw 1.4s cubic-bezier(.2,.7,.2,1) both}
+  @keyframes hwdraw{from{stroke-dasharray:0 1000}}
+}
 .legal{max-width:720px;margin:28px auto 0;display:grid;gap:12px}
 .legal h1{font-size:clamp(34px,5vw,52px);line-height:1.05}
 .legal h2{font-size:22px;line-height:1.2;margin-top:14px}
@@ -678,15 +823,15 @@ body.is-public .tabs, body.is-public .fab{display:none}
 .flow li:first-child i{background:var(--accent);color:var(--accent-ink)}
 .flow b{font-size:14.5px}
 .flow span{font-size:12px;color:var(--muted);font-family:var(--f-mono)}
-.ad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center;padding:20px 22px;border-radius:16px;background:linear-gradient(115deg,#120f09,#211b10 55%,#120f09);color:#efe6d2;border:1px solid rgb(184 146 76 / .5);position:relative}
+.ad{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 20px;align-items:center;padding:20px 22px;border-radius:16px;background:radial-gradient(520px 240px at 0% 0%,rgb(5 214 186 / .3),transparent 62%),var(--night);color:#eaf1fb;border:1px solid rgb(143 221 211 / .4);position:relative}
 .ad-k{position:absolute;top:-9px;left:18px;background:var(--bg);padding:0 8px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);font-weight:700}
 .ad-b{display:grid;gap:4px}
 .ad-b b{font-family:var(--f-display);font-size:24px;font-weight:600;line-height:1.15}
-.ad-b span{font-size:13.5px;color:#cbbfa4}
+.ad-b span{font-size:13.5px;color:#b8c8e2}
 @media (max-width:620px){.ad{grid-template-columns:1fr}}
-.cta{background:radial-gradient(700px 300px at 0% 0%,rgb(44 140 143 / .3),transparent 60%),var(--night);color:var(--night-ink);border-radius:20px;padding:40px 28px;display:grid;gap:14px;justify-items:start}
+.cta{background:radial-gradient(700px 300px at 0% 0%,rgb(5 214 186 / .3),transparent 60%),var(--night);color:var(--night-ink);border-radius:20px;padding:40px 28px;display:grid;gap:14px;justify-items:start}
 .cta h2{color:#fff;font-size:clamp(30px,4.5vw,46px);max-width:18ch;line-height:1.05}
-.cta p{margin:0;color:#b4c0c4;max-width:56ch}
+.cta p{margin:0;color:#b8c8e2;max-width:56ch}
 .two-col{display:grid;gap:20px}
 @media (min-width:900px){.two-col{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}}
 .pitch{display:grid;gap:14px;align-content:start}
@@ -697,7 +842,6 @@ body.is-public .tabs, body.is-public .fab{display:none}
 .chkl{display:flex;gap:8px;align-items:center;font-size:14px}
 .auth{display:grid;gap:14px}
 .auth .logo-band{background:var(--night);border-radius:12px;padding:14px;display:grid;place-items:center;margin-top:4px}
-.auth .logo-band .logo{height:64px;width:auto}
 .auth-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 @media (min-width:760px){.sheet.modal{top:50%;bottom:auto;transform:translate(-50%,-50%);border-radius:18px;width:440px;max-height:92vh;animation:none}.sheet.modal .grab{display:none}}
 .quote{font-family:var(--f-display);font-style:italic;font-size:clamp(24px,3.4vw,34px);line-height:1.25;max-width:30ch;margin:0;border-left:2px solid var(--gold);padding-left:18px}
@@ -707,11 +851,6 @@ body.is-public .tabs, body.is-public .fab{display:none}
 .roadmap .now{border-top-color:var(--accent)}
 .thanks{text-align:center;justify-items:center;padding:40px 20px}
 .pf>label.btn{font-size:13px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:600;justify-self:start}
-.logo{mix-blend-mode:screen;height:auto;object-fit:contain}
-.brand .logo{height:56px!important;width:auto!important}
-.foot-brand .logo{height:84px!important;width:auto!important}
-.hero-x .logo{height:clamp(120px,17vw,190px)!important;width:auto!important;margin-left:-10px}
-.auth .logo-band .logo{height:84px!important;width:auto!important}
 .hero-x>*:not(.ring-deco){position:relative;z-index:1}
 .ring-deco::before{display:none}
 @media (max-width:899px){.ring-deco{right:-320px;top:-260px;opacity:.55}}
@@ -723,7 +862,7 @@ body.is-public .tabs, body.is-public .fab{display:none}
 .cb-m{height:28px;border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--muted);background:var(--sunk)}
 .cb-m i{font-style:normal}
 .cb-m.sw-in{background:color-mix(in srgb,var(--accent) 30%,var(--surface));color:var(--accent)}
-.cb-m.sw-ideal{background:var(--gold);color:#17130b}
+.cb-m.sw-ideal{background:var(--gold);color:#04183a}
 .cb-m.sw-late{background:color-mix(in srgb,var(--warn) 22%,var(--surface));color:var(--warn)}
 .cb-dots{position:absolute;left:0;right:0;top:0;height:22px}
 .cb-dot{position:absolute;transform:translateX(-50%);top:0;border:0;background:var(--ink);color:var(--bg);border-radius:999px;padding:1px 6px;font-size:10px;font-weight:800;line-height:16px;cursor:pointer}
@@ -742,9 +881,8 @@ body.is-public .tabs, body.is-public .fab{display:none}
 .cstrip-l{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:4px;font-family:var(--f-mono)}
 .fol{margin-top:12px;border-radius:10px;padding:10px 12px;display:grid;gap:2px;font-size:13.5px;background:var(--brass-soft)}
 .fol.hot{background:var(--warn-soft)} .fol.hot b{color:var(--warn)}
-.install{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;background:radial-gradient(500px 200px at 0% 0%,rgb(44 140 143 / .14),transparent 70%),var(--surface)}
+.install{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;align-items:center;background:radial-gradient(500px 200px at 0% 0%,rgb(5 214 186 / .14),transparent 70%),var(--surface)}
 .install-ic{width:58px;height:58px;border-radius:14px;background:var(--night);display:grid;place-items:center;overflow:hidden}
-.install-ic .logo{width:52px!important;height:auto!important}
 .install b{display:block;font-family:var(--f-display);font-size:21px}
 .install span{font-size:13.5px;color:var(--muted)}
 @media (max-width:620px){.install{grid-template-columns:auto minmax(0,1fr)}.install .btn{grid-column:1/-1}}
@@ -754,7 +892,7 @@ body:not(.is-public) .site-foot{display:none}
 body:not(.is-public) .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 @media (min-width:900px){body:not(.is-public) .wrap{padding-bottom:64px}}
 .fab{display:none!important}
-.banner{display:flex;align-items:center;justify-content:center;gap:8px;max-width:none;margin:0;border:0;border-bottom:1px solid rgb(184 146 76 / .3);border-radius:0;padding:5px 12px;font-size:12px;color:var(--muted);cursor:pointer}
+.banner{display:flex;align-items:center;justify-content:center;gap:8px;max-width:none;margin:0;border:0;border-bottom:1px solid rgb(143 221 211 / .3);border-radius:0;padding:5px 12px;font-size:12px;color:var(--muted);cursor:pointer}
 .banner::after{content:"\2715";font-size:10px;opacity:.6}
 .strip{margin-top:14px}
 .finder{display:flex;gap:8px;align-items:stretch;margin-top:14px}
@@ -794,6 +932,69 @@ body:not(.is-public) .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom
 .mrow i{font-style:normal;color:var(--muted);font-size:20px;line-height:1}
 .fold .row-btns{padding:12px 14px 14px}
 @media print{.top,.tabs,.site-foot,.fab,#banner{display:none!important}}
+/* ===== v17 · brand: the Marebook wordmark, its navy and teal, and a heavier sans for headings ===== */
+/* logo: one drawing, coloured by --logo-ink / --logo-teal so it works on white, on navy and in dark mode */
+.logo,.logo-mark{display:block;color:var(--logo-ink);height:auto;flex:none}
+.on-night,.site-foot,.hero-x,.hero-w,.cta,.install-ic{--logo-ink:#ffffff;--logo-teal:#19e3cf;--logo-rim:#a8efe6;--logo-cell:#0fc7b2}
+.brand{line-height:0}
+.brand .logo{height:36px;width:auto;color:var(--logo-ink)}
+@media (min-width:900px){.brand .logo{height:38px}}
+.foot-brand .logo{height:46px;width:auto}
+.hero-x .logo{height:clamp(46px,7vw,68px);width:auto}
+.auth .logo-band{background:none;padding:6px 0 2px;justify-items:start;margin-top:0}
+.auth .logo-band .logo{height:40px;width:auto}
+.install-ic .logo-mark{width:42px}
+/* header: a light bar so the wordmark shows in its own colours */
+.top{background:var(--surface);color:var(--ink);border-bottom:1px solid var(--line)}
+.top::after{background:var(--logo-teal);height:2px;bottom:-2px;opacity:1}
+.brand{color:var(--logo-ink)}
+.top .btn.on-dark,.menu-btn{background:transparent;border-color:var(--line);color:var(--ink)}
+.top .btn.on-dark:hover,.menu-btn:hover{border-color:var(--accent)}
+.me{border-color:var(--line)}
+@media (min-width:900px){
+  .topnav button{color:var(--muted);font-weight:600}
+  .topnav button:hover{color:var(--ink)}
+  .topnav button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ring)}
+}
+.btn.teal{background:var(--ring);border-color:var(--ring);color:#03142f;font-weight:700}
+.btn.teal:hover{filter:brightness(1.06)}
+/* type: Montserrat for headings and figures (the wordmark's own weight), Manrope for text */
+h1,h2,h3{font-weight:700;letter-spacing:-.018em;line-height:1.14}
+h2,.sec-h h2{font-size:20px}
+.mare-h h3,.stud-h h3{font-size:18px}
+.hello h1{font-size:24px} .detail-h h1{font-size:25px} .cal-h h1{font-size:21px}
+.welcome h2{font-size:21px} .sheet h2{font-size:19px} .card-h h2{font-size:19px} .stud2 h3{font-size:19px}
+.pagebar h1{font-size:clamp(25px,3.4vw,33px);font-weight:800;line-height:1.08}
+.hero h1{font-size:clamp(28px,5vw,42px)}
+.feature h3{font-size:16px} .plan h3{font-size:17px} .def h3{font-size:17px} .aud h3{font-size:21px}
+.hero-x h1,.hero-w h1{font-weight:800;font-style:italic;letter-spacing:-.025em;line-height:1.02}
+.hero-x h1{font-size:clamp(33px,5.4vw,58px);max-width:15ch}
+.hero-x.lite h1{font-size:clamp(29px,4.4vw,46px);max-width:19ch}
+.hero-w h1{font-size:clamp(33px,5vw,56px);max-width:14ch}
+.hero-x h1 em{font-style:inherit;color:inherit}
+.lp-h h2{font-size:clamp(25px,3.3vw,36px);font-weight:800;line-height:1.1}
+.duo-t h3{font-size:clamp(21px,2.4vw,27px);font-weight:700}
+.legal h1{font-size:clamp(27px,3.8vw,38px)} .legal h2{font-size:18px}
+.pub-h h2{font-size:clamp(25px,3.3vw,35px);font-weight:800;line-height:1.1}
+.cta h2{font-size:clamp(25px,3.5vw,36px);font-weight:800;line-height:1.1}
+.ring-c b{font-size:calc(var(--rs)*.3);font-weight:700;letter-spacing:-.02em}
+.big-gest .d{font-size:27px;letter-spacing:-.02em}
+.pf .ro.big{font-size:18px;font-weight:700} .fac b{font-size:16px} .tile b{font-size:16px} .install b{font-size:17px} .fold-t b{font-size:16px;font-weight:700}
+.plan .price{font-size:28px;letter-spacing:-.02em} .kpi .v{font-size:22px;letter-spacing:-.02em} .season-grid b{font-size:25px;letter-spacing:-.02em}
+.menu-list button{font-size:18px;font-weight:700} .mcal-h b{font-size:17px;font-weight:700} .mock-h b{font-size:19px;font-weight:700} .ad-b b{font-size:19px;font-weight:700}
+.mono-g{font-size:36px;font-weight:800;letter-spacing:.02em} .grp-h{font-size:18px}
+.hw-read b{font-size:clamp(34px,9vw,50px);font-weight:800;letter-spacing:-.03em}
+.hw-sched time{font-size:17px;font-weight:700;letter-spacing:-.01em}
+@media (min-width:900px){.hw-sched time{font-size:16px}}
+.aud .n{font-style:normal;font-size:13px;font-weight:700}
+.quote{font-size:clamp(19px,2.5vw,26px);font-weight:600;line-height:1.3;letter-spacing:-.01em;border-left-width:3px}
+.foot b{font-size:14px;font-weight:700}
+/* the hero ring decoration becomes one of the wordmark's cells */
+.ring-deco::before{background:#06b8a3;box-shadow:0 0 0 5px #a8efe6,0 0 40px rgb(25 227 207 / .45)}
+.eyebrow{color:var(--brass)} .hero-x .eyebrow,.hero-w .eyebrow{color:#7fe9dc}
+.rule{height:3px;background:var(--ring);border-radius:2px}
+.ad .btn.gold{background:transparent;border-color:#19e3cf;color:#19e3cf}
+.ad .btn.gold:hover{background:#19e3cf;color:#03142f}
 </style>
 
 <header class="top"><div class="top-in">
@@ -812,6 +1013,7 @@ body:not(.is-public) .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom
   <div class="foot-legal"><span>© <span id="yr">2026</span> Hixson Group Enterprises LLC, d/b/a Marebook · Weatherford, Texas</span><span>Reminder schedules are standard defaults. Confirm every protocol with your veterinarian.</span></div>
 </div></footer>
 <nav class="tabs" aria-label="Sections"><div class="tabs-in" id="tabs"></div></nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="orbGrad" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#06b8a3"/><stop offset=".62" stop-color="#06b8a3"/><stop offset=".7" stop-color="#a8efe6"/><stop offset="1" stop-color="#a8efe6"/></radialGradient><symbol id="mb-logo" viewBox="7.5 -2.5 2018.0 431.0"><path fill="currentColor" fill-rule="evenodd" d="M31.5 385.0C66.0 379.1 108.9 357.1 144.5 327.0C161.5 312.7 181.8 292.5 195.0 276.8C196.0 275.6 197.6 273.7 198.7 272.5C201.0 269.9 201.1 269.8 211.5 257.2C246.6 214.6 258.1 201.9 277.8 184.1C308.1 156.5 341.3 135.5 376.2 121.8C412.2 107.7 442.7 104.2 478.4 110.3C489.3 112.1 488.1 110.8 488.2 121.0C488.3 130.6 489.0 133.9 492.0 141.1C497.8 155.1 506.1 162.7 536.2 181.5C556.2 193.9 566.5 201.8 574.4 210.7C581.6 218.7 583.3 222.0 584.2 229.6C585.4 238.8 587.7 244.2 592.8 249.3C606.0 262.7 628.4 258.0 637.1 240.0C640.3 233.3 641.2 229.5 641.2 222.5C641.1 209.9 638.7 205.2 613.7 170.8C611.5 167.7 607.8 162.6 605.5 159.2C601.0 152.7 595.5 145.4 588.8 136.8C585.0 131.8 584.5 131.0 584.0 128.0C581.3 113.0 579.2 107.8 571.4 98.3C566.5 92.1 561.3 87.6 549.8 79.2C548.6 78.5 547.6 77.6 547.4 77.3C546.2 75.8 548.3 64.2 552.5 48.8C555.4 37.9 556.7 33.3 558.2 28.0C565.6 2.9 565.4 3.5 564.3 3.5C561.5 3.5 537.7 19.5 528.7 27.4C515.5 39.0 503.9 54.4 500.1 65.6C499.4 67.3 500.4 67.3 490.3 65.8C467.8 62.4 437.8 62.4 414.0 65.8C400.0 67.8 392.2 69.3 380.3 72.3C341.6 82.0 288.1 108.1 252.3 134.7C235.0 147.6 201.7 179.4 186.2 197.8C179.0 206.3 172.8 215.1 145.3 256.0C141.5 261.6 137.3 267.7 136.1 269.5C130.2 278.0 124.0 286.6 121.8 289.5C120.4 291.3 117.5 295.1 115.3 298.0C113.1 300.9 111.2 303.4 111.0 303.5C110.9 303.6 109.7 305.0 108.5 306.5C92.3 326.5 70.3 348.1 51.1 362.7C42.7 369.1 25.0 379.8 15.4 384.3C14.3 384.8 13.5 385.5 13.5 385.9C13.5 386.9 23.2 386.4 31.5 385.0ZM1731.2 397.3C1749.9 394.2 1767.5 386.5 1783.0 374.8C1788.3 370.8 1799.9 359.7 1799.4 359.2C1799.2 359.0 1797.2 360.1 1794.9 361.6C1780.4 371.3 1765.1 377.7 1748.8 381.0C1720.9 386.5 1692.1 380.6 1664.8 363.8C1627.4 340.8 1606.0 297.5 1612.5 258.0C1614.2 247.5 1619.0 234.5 1624.1 226.6C1626.6 222.8 1626.2 221.9 1623.4 225.0C1594.4 258.1 1591.7 305.6 1616.8 345.0C1635.8 375.0 1667.7 394.1 1704.8 398.0C1710.8 398.6 1725.7 398.2 1731.2 397.3ZM1741.2 372.2C1780.5 364.7 1814.0 336.0 1826.2 299.4C1827.9 294.3 1830.3 284.3 1831.0 279.3C1831.6 274.4 1831.7 257.1 1831.0 252.3C1829.4 241.1 1826.5 230.4 1822.9 222.5C1822.1 220.7 1820.8 218.0 1820.2 216.5C1814.6 204.1 1801.3 187.1 1790.0 178.2C1754.1 149.9 1709.5 145.0 1668.2 164.8C1662.0 167.8 1650.6 175.1 1646.2 179.1C1637.1 187.1 1627.3 197.9 1628.2 198.8C1628.3 199.0 1630.7 197.3 1633.4 195.0C1649.2 181.6 1670.4 171.9 1690.0 169.0C1696.1 168.1 1711.6 167.8 1717.5 168.4C1742.7 171.2 1764.3 182.1 1783.5 201.8C1791.4 209.9 1795.5 215.2 1802.4 226.3C1806.4 232.7 1811.0 244.1 1813.2 253.2C1821.5 286.3 1813.5 317.3 1790.4 342.2C1777.7 355.8 1756.6 367.3 1737.0 371.0C1733.8 371.6 1730.2 372.4 1729.0 372.8C1726.8 373.5 1727.0 373.5 1732.0 373.2C1734.9 373.1 1739.0 372.7 1741.2 372.2ZM1515.9 368.7C1544.1 363.3 1571.8 341.7 1588.9 311.7C1594.4 302.1 1594.2 302.8 1594.3 290.0C1594.5 278.3 1594.8 274.7 1596.6 267.5C1597.9 262.0 1602.4 250.5 1605.2 245.3C1607.9 240.4 1608.1 238.8 1606.3 231.9C1596.7 194.0 1558.6 175.2 1519.2 189.0C1480.9 202.4 1451.2 240.2 1442.7 286.2C1441.3 293.9 1441.4 312.4 1442.9 319.1C1445.1 329.0 1447.8 335.7 1452.7 343.2C1465.7 363.1 1491.3 373.4 1515.9 368.7ZM1981.8 368.4C1982.1 368.0 1980.7 365.4 1977.1 359.8C1969.5 348.0 1937.4 299.4 1925.0 281.0C1922.5 277.3 1920.5 274.0 1920.5 273.7C1920.5 273.1 1925.9 268.3 1941.5 255.3C1944.4 252.9 1950.3 247.8 1954.8 244.0C1959.2 240.3 1965.6 234.8 1969.0 231.9C1974.6 227.2 1989.4 214.6 2007.0 199.6C2017.2 190.9 2020.0 188.4 2019.7 187.9C2019.6 187.7 2008.5 187.5 1995.0 187.5C1970.7 187.5 1970.6 187.5 1969.2 188.6C1968.0 189.5 1960.4 196.1 1959.5 197.0C1959.4 197.1 1958.2 198.1 1957.0 199.2C1955.8 200.3 1953.0 202.8 1950.8 204.8C1948.5 206.7 1943.6 211.1 1939.8 214.5C1935.9 217.9 1932.6 220.8 1932.5 221.0C1932.4 221.1 1928.9 224.2 1924.8 227.7C1920.7 231.2 1916.9 234.6 1916.3 235.2C1915.7 235.8 1913.2 238.0 1910.8 240.1C1908.3 242.2 1903.7 246.2 1900.5 249.0C1893.4 255.3 1891.2 257.1 1890.9 256.7C1890.5 256.4 1892.6 250.0 1898.5 233.0C1901.1 225.7 1904.9 214.7 1907.0 208.5C1909.1 202.3 1911.6 195.2 1912.5 192.8C1913.3 190.3 1913.8 188.1 1913.6 187.9C1913.4 187.7 1904.2 187.5 1893.3 187.6L1873.3 187.8L1872.5 190.0C1872.0 191.2 1863.6 216.4 1853.8 246.0C1844.0 275.6 1830.9 314.8 1824.7 333.2C1818.5 351.7 1813.5 367.1 1813.5 367.6C1813.5 368.5 1814.7 368.5 1834.6 368.4L1855.7 368.2L1856.3 366.5C1856.6 365.5 1860.9 352.6 1865.8 337.8C1873.7 314.0 1874.9 310.7 1876.2 309.5C1880.0 306.1 1887.5 300.0 1888.0 300.0C1888.6 300.0 1889.3 301.1 1896.3 313.0C1902.2 323.2 1925.9 363.0 1927.9 366.4C1928.7 367.5 1929.6 368.6 1930.0 368.7C1931.3 369.1 1981.4 368.8 1981.8 368.4ZM655.3 367.6C656.9 367.1 657.4 365.9 668.5 338.5C673.5 326.0 676.6 318.5 683.0 303.0C685.0 298.2 687.6 291.8 688.8 288.8C690.9 283.7 697.9 266.8 699.9 262.4C700.3 261.3 700.9 260.5 701.2 260.6C701.6 260.8 704.8 275.4 710.3 302.8C711.5 309.1 713.7 319.3 715.0 325.5C716.4 331.7 718.0 339.4 718.6 342.7C719.3 346.3 720.0 348.7 720.4 348.9C720.8 349.0 722.2 348.0 723.6 346.4C725.0 345.0 736.7 333.2 749.5 320.2C762.3 307.3 779.0 290.4 786.5 282.7C804.5 264.5 809.4 259.8 809.8 260.1C810.0 260.3 809.1 263.1 807.9 266.4C806.6 269.6 804.5 275.1 803.2 278.5C801.9 281.9 799.5 288.2 797.9 292.5C796.3 296.8 791.9 308.3 788.2 318.2C784.5 328.1 779.9 340.1 778.0 344.9C770.2 365.2 769.6 366.8 770.0 367.2C770.7 367.9 811.4 368.0 812.2 367.3C812.6 367.0 815.2 360.6 818.0 353.0C820.8 345.4 824.4 335.8 826.0 331.5C833.9 310.5 852.8 259.8 862.2 234.2C864.3 228.8 867.7 219.3 870.0 213.2C877.2 193.8 879.1 188.5 878.7 188.0C878.6 187.7 869.7 187.5 854.6 187.5L830.7 187.5L826.0 192.4C823.4 195.1 817.8 201.0 813.7 205.5C798.7 221.9 793.7 227.4 789.8 231.8C787.6 234.2 783.2 239.1 780.0 242.5C776.8 246.0 772.1 251.1 769.5 254.0C766.9 256.9 763.2 260.9 761.2 263.0C759.3 265.1 755.7 268.9 753.3 271.6C750.9 274.3 748.6 276.5 748.2 276.5C747.8 276.5 747.4 275.5 747.0 273.9C745.8 267.6 742.9 252.6 741.8 246.2C740.4 238.2 738.4 227.0 736.5 216.8C735.4 211.0 733.8 202.5 732.9 198.0C732.1 193.5 731.2 189.2 731.0 188.6L730.5 187.5L707.5 187.5L684.5 187.5L683.5 189.1C683.0 190.0 681.0 194.3 679.2 198.7C674.4 210.3 668.4 224.6 664.8 233.0C663.0 237.0 657.7 249.4 653.0 260.5C639.4 292.4 618.6 341.1 612.7 354.7C608.7 363.9 607.5 367.2 608.0 367.5C608.8 368.0 653.4 368.1 655.3 367.6ZM852.2 367.7L866.6 367.3L868.4 364.4C869.4 362.8 872.4 358.0 875.0 353.9C877.7 349.7 882.5 342.0 885.7 336.8C889.0 331.5 891.9 327.1 892.2 326.9C892.5 326.7 905.5 326.5 921.0 326.5C936.5 326.5 949.5 326.7 949.8 326.9C950.2 327.1 950.5 333.1 950.8 347.1C951.1 365.1 951.2 367.1 952.0 367.5C952.8 367.9 990.5 367.6 991.0 367.2C991.3 366.9 991.1 361.1 990.2 334.5C989.5 314.4 989.3 306.7 988.0 267.5C987.7 258.6 987.3 245.2 987.0 237.8C986.8 230.3 986.3 216.3 986.0 206.5C985.7 196.7 985.3 188.5 985.2 188.1C985.0 187.4 942.2 187.2 941.2 187.9C940.2 188.6 934.5 196.9 907.4 237.5C896.5 253.9 886.6 268.7 885.3 270.5C883.5 273.2 871.9 290.8 865.7 300.2C864.9 301.6 860.8 307.8 856.8 314.0C852.7 320.2 847.5 328.2 845.1 331.9C842.7 335.6 836.6 344.8 831.6 352.4C826.6 360.0 822.5 366.5 822.5 366.8C822.5 368.0 830.2 368.2 852.2 367.7ZM1035.5 367.2C1035.7 367.0 1038.3 360.0 1041.2 351.8C1044.1 343.5 1048.3 331.6 1050.5 325.2C1052.8 318.9 1055.4 311.4 1056.4 308.5C1057.3 305.6 1058.5 303.0 1058.9 302.6C1059.5 302.2 1061.2 302.0 1064.7 302.1C1069.5 302.2 1069.7 302.3 1070.4 303.5C1070.7 304.2 1075.2 316.0 1080.3 329.8C1085.4 343.5 1090.6 357.6 1091.9 361.0L1094.3 367.2L1099.3 367.6C1106.9 368.1 1138.0 367.5 1138.0 366.8C1138.0 365.5 1132.2 349.0 1121.7 320.8C1112.6 296.4 1112.4 295.9 1112.9 295.4C1113.1 295.2 1115.1 294.4 1117.3 293.6C1144.3 283.7 1163.8 263.7 1170.0 239.5C1175.6 217.6 1167.1 200.7 1146.5 192.6C1142.7 191.1 1138.7 190.1 1131.2 188.6C1125.5 187.5 1059.0 187.1 1058.1 188.1C1057.5 188.9 1054.2 197.7 1048.7 213.2C1044.8 224.4 1041.5 233.8 1032.0 260.5C1030.3 265.3 1027.0 274.6 1024.7 281.2C1022.4 287.9 1019.1 297.5 1017.2 302.8C1006.4 333.8 995.5 365.8 995.5 366.8C995.5 367.1 995.8 367.5 996.1 367.6C997.3 368.0 1035.1 367.6 1035.5 367.2ZM1258.1 366.9C1258.5 366.2 1262.9 354.1 1267.5 340.8C1270.1 333.5 1270.5 331.8 1270.0 331.5C1269.5 331.2 1254.4 331.1 1234.0 331.2C1214.6 331.3 1198.4 331.2 1197.9 331.1C1196.6 330.8 1196.7 330.2 1199.8 321.0C1201.3 316.5 1204.4 307.5 1206.6 301.0C1208.7 294.6 1210.8 289.1 1211.1 288.9C1211.5 288.7 1225.4 288.5 1242.1 288.5C1265.7 288.5 1272.5 288.4 1272.8 287.9C1274.0 286.3 1285.0 258.4 1285.4 256.1L1285.6 254.5L1254.3 254.4C1237.1 254.3 1222.9 254.1 1222.7 253.9C1222.5 253.7 1223.3 250.9 1224.4 247.6C1231.1 228.4 1233.4 221.9 1233.9 221.4C1234.3 221.0 1245.0 220.8 1269.3 220.7C1288.4 220.7 1304.3 220.4 1304.5 220.2C1304.7 219.9 1306.3 216.5 1307.9 212.5C1309.6 208.5 1312.7 201.6 1314.7 197.0C1316.8 192.5 1318.4 188.5 1318.3 188.2C1318.1 187.6 1308.0 187.5 1261.3 187.5L1204.5 187.5L1203.8 188.7C1203.1 189.7 1186.0 240.4 1171.1 285.5C1168.3 293.9 1163.3 308.7 1160.1 318.5C1153.2 338.9 1144.0 366.8 1144.0 367.2C1144.0 367.8 1149.2 367.9 1201.7 367.7C1243.2 367.5 1257.8 367.3 1258.1 366.9ZM1360.5 366.7C1397.8 361.8 1425.5 338.2 1430.0 307.5C1432.3 291.7 1426.5 279.4 1412.2 270.1C1411.3 269.6 1411.3 269.5 1412.2 268.7C1412.8 268.3 1414.2 267.5 1415.2 266.9C1422.9 263.0 1434.1 253.2 1438.4 246.6C1441.3 242.3 1444.2 236.5 1445.6 232.0C1447.2 226.8 1447.2 216.8 1445.6 212.2C1441.2 200.3 1428.9 192.3 1409.4 188.7C1403.1 187.5 1338.0 187.0 1337.1 188.1C1336.8 188.5 1335.6 191.4 1334.5 194.5C1329.0 209.6 1322.7 227.5 1320.2 234.6C1317.7 242.0 1306.2 274.9 1302.9 284.0C1298.0 297.7 1289.4 322.8 1280.2 350.2C1276.0 362.5 1274.6 367.3 1275.0 367.5C1276.2 368.3 1354.2 367.5 1360.5 366.7ZM1505.0 331.5C1493.5 329.3 1486.1 321.2 1483.2 307.5C1478.9 287.2 1491.7 252.8 1510.6 234.0C1531.2 213.6 1559.4 216.3 1566.9 239.4C1574.6 263.0 1556.2 308.0 1532.2 324.3C1523.2 330.5 1513.2 333.1 1505.0 331.5ZM1326.8 330.6C1326.7 330.3 1328.1 325.5 1330.0 319.9C1331.9 314.3 1335.1 305.0 1337.1 299.2C1339.0 293.5 1340.9 288.5 1341.1 288.1C1341.8 287.3 1367.1 287.2 1372.8 288.0C1383.7 289.6 1389.8 295.8 1388.8 304.4C1387.6 313.8 1381.6 321.6 1372.2 326.3C1364.2 330.2 1361.6 330.6 1343.2 330.9C1333.3 331.0 1327.0 330.9 1326.8 330.6ZM914.7 289.3C914.5 288.9 914.7 288.1 915.1 287.4C927.7 267.3 939.7 248.0 941.3 245.2C942.6 243.3 944.8 239.7 946.3 237.2C947.9 234.8 949.5 232.2 949.9 231.6C950.2 231.0 950.8 230.6 951.0 230.8C951.3 230.9 951.5 242.2 951.5 260.2L951.5 289.4L947.7 289.7C939.7 290.4 915.0 290.1 914.7 289.3ZM1073.1 263.6C1072.5 263.2 1072.6 262.5 1073.6 259.4C1074.9 255.8 1079.3 243.1 1084.4 228.5C1085.8 224.5 1087.4 221.0 1087.8 220.6C1090.1 219.0 1113.2 220.1 1118.9 222.2C1134.9 228.0 1130.6 250.2 1111.7 259.7C1105.0 263.0 1101.4 263.6 1087.0 263.8C1079.3 264.0 1073.5 263.9 1073.1 263.6ZM1353.0 253.5C1353.0 253.3 1353.7 251.1 1354.6 248.7C1355.4 246.2 1357.9 239.1 1360.0 232.8C1362.3 226.1 1364.3 221.0 1364.8 220.6C1366.1 219.7 1387.6 219.8 1392.2 220.7C1399.7 222.3 1403.0 226.1 1403.0 233.1C1403.0 239.7 1397.7 246.8 1390.2 250.3C1383.5 253.5 1380.4 254.0 1365.9 254.0C1358.4 254.0 1353.0 253.8 1353.0 253.5Z"/><path style="fill:var(--logo-teal,#05d6ba)" fill-rule="evenodd" d="M93.0 421.7C124.6 418.5 147.0 412.7 170.5 401.4C186.5 393.7 199.4 385.0 217.0 369.8C222.9 364.7 235.7 351.8 242.3 344.5C247.0 339.2 252.8 332.7 253.0 332.5C253.2 332.4 255.5 329.7 258.2 326.5C269.8 313.0 286.2 296.7 296.8 288.4C299.5 286.2 302.2 284.0 302.8 283.6C308.0 279.2 319.0 271.5 329.2 265.2C354.5 249.5 378.2 240.3 401.2 237.2C407.3 236.4 427.1 235.7 429.1 236.2C429.9 236.4 431.3 237.8 432.9 239.9C437.7 246.3 441.7 249.2 454.2 255.6C467.7 262.4 470.4 264.6 476.8 273.6C479.1 276.9 481.7 279.2 493.9 289.4C501.8 296.0 510.8 303.7 514.0 306.5C517.2 309.3 521.3 313.0 523.2 314.7C542.8 331.7 549.4 342.4 547.5 354.2C545.7 366.0 535.2 374.5 524.9 372.6C518.5 371.4 515.3 369.3 510.5 363.0C499.1 348.1 482.8 342.1 451.0 341.0C442.7 340.7 437.7 340.3 435.5 339.8C412.7 334.1 395.0 319.1 387.5 299.1C385.4 293.6 384.9 293.4 382.9 298.0C380.5 303.9 379.4 308.8 379.1 315.9L378.8 322.6L369.8 325.7C349.4 332.8 332.1 341.4 313.8 353.8C293.6 367.3 275.2 386.4 267.0 402.4C265.7 405.1 266.1 405.0 271.4 401.8C273.8 400.4 277.7 398.0 280.0 396.7C282.3 395.3 287.4 392.2 291.4 389.8C328.2 367.5 367.6 350.1 390.6 346.0C394.4 345.3 394.0 345.2 400.4 349.4C408.9 354.9 414.4 357.4 423.2 359.6C426.7 360.4 429.7 360.6 444.2 361.0C472.6 361.7 482.1 364.0 491.1 372.5C494.7 375.8 496.4 378.0 500.6 384.5C506.2 393.0 516.6 400.2 526.6 402.3C542.6 405.6 557.5 397.2 565.8 380.2C572.4 366.6 573.7 352.8 569.6 339.8C568.8 337.3 565.1 330.1 562.3 325.8C556.9 317.5 546.2 306.8 520.2 284.0C516.7 280.8 513.3 277.8 512.8 277.3C512.2 276.8 509.3 274.3 506.2 271.7C498.2 264.9 497.5 264.1 494.0 256.5C486.2 239.3 479.5 231.9 464.6 223.8C458.3 220.4 457.9 219.7 457.6 214.1C457.3 208.1 458.3 202.2 462.5 185.3C466.8 167.7 466.8 167.5 465.9 167.5C464.8 167.5 459.1 170.6 453.2 174.4C439.3 183.4 428.5 195.6 422.8 208.6C421.9 210.6 421.1 212.5 420.8 212.9C420.5 213.3 417.9 213.5 410.5 213.5C375.8 213.5 343.7 221.5 309.0 238.8C288.6 249.0 272.3 260.0 257.5 273.4C253.0 277.5 240.2 290.5 236.5 294.8C231.1 301.0 219.1 315.0 215.0 320.0C201.8 336.1 182.7 355.8 172.2 364.2C144.3 386.5 108.7 404.3 74.2 413.2C66.8 415.2 47.3 419.0 44.9 419.0C43.1 419.0 42.6 419.9 44.1 420.4C50.4 422.8 76.2 423.4 93.0 421.7ZM1728.1 367.0C1734.7 366.4 1744.9 364.0 1752.3 361.2C1776.4 352.2 1792.2 336.0 1800.5 311.6C1801.7 308.1 1804.5 296.1 1804.5 294.5C1804.5 293.4 1803.6 294.1 1803.0 295.6C1801.0 300.6 1794.6 312.7 1792.1 316.1C1779.5 333.7 1754.6 350.2 1732.6 355.7C1722.3 358.3 1708.8 359.0 1699.2 357.5C1689.7 356.1 1676.1 351.9 1668.3 348.0C1665.6 346.6 1663.3 345.5 1663.2 345.5C1661.6 345.5 1674.9 355.5 1679.4 357.7C1694.9 365.4 1711.0 368.5 1728.1 367.0ZM1621.0 277.2C1621.0 276.3 1621.9 272.1 1623.0 267.8C1630.9 236.7 1653.8 211.3 1684.3 199.7C1693.9 196.1 1709.6 193.6 1719.2 194.2C1737.6 195.4 1753.6 200.6 1768.4 210.4C1771.8 212.7 1772.2 212.2 1769.4 209.2C1742.2 179.1 1693.8 173.8 1659.0 197.1C1639.2 210.4 1625.1 231.0 1620.2 254.0C1619.2 258.5 1618.8 275.3 1619.6 278.1C1620.2 280.0 1621.0 279.4 1621.0 277.2Z"/><circle cx="1673.0" cy="294.6" r="37.6" style="fill:var(--logo-rim,#8fddd3)"/><circle cx="1673.0" cy="294.6" r="26.3" style="fill:var(--logo-cell,#06b8a3)"/><circle cx="1748.6" cy="298.9" r="37.6" style="fill:var(--logo-rim,#8fddd3)"/><circle cx="1748.6" cy="298.9" r="26.0" style="fill:var(--logo-cell,#06b8a3)"/><circle cx="1719.3" cy="238.4" r="37.6" style="fill:var(--logo-rim,#8fddd3)"/><circle cx="1719.3" cy="238.4" r="25.7" style="fill:var(--logo-cell,#06b8a3)"/></symbol><symbol id="mb-mark" viewBox="7.5 -2.5 639.5 431.0"><path fill="currentColor" fill-rule="evenodd" d="M31.5 385.0C66.0 379.1 108.9 357.1 144.5 327.0C161.5 312.7 181.8 292.5 195.0 276.8C196.0 275.6 197.6 273.7 198.7 272.5C201.0 269.9 201.1 269.8 211.5 257.2C246.6 214.6 258.1 201.9 277.8 184.1C308.1 156.5 341.3 135.5 376.2 121.8C412.2 107.7 442.7 104.2 478.4 110.3C489.3 112.1 488.1 110.8 488.2 121.0C488.3 130.6 489.0 133.9 492.0 141.1C497.8 155.1 506.1 162.7 536.2 181.5C556.2 193.9 566.5 201.8 574.4 210.7C581.6 218.7 583.3 222.0 584.2 229.6C585.4 238.8 587.7 244.2 592.8 249.3C606.0 262.7 628.4 258.0 637.1 240.0C640.3 233.3 641.2 229.5 641.2 222.5C641.1 209.9 638.7 205.2 613.7 170.8C611.5 167.7 607.8 162.6 605.5 159.2C601.0 152.7 595.5 145.4 588.8 136.8C585.0 131.8 584.5 131.0 584.0 128.0C581.3 113.0 579.2 107.8 571.4 98.3C566.5 92.1 561.3 87.6 549.8 79.2C548.6 78.5 547.6 77.6 547.4 77.3C546.2 75.8 548.3 64.2 552.5 48.8C555.4 37.9 556.7 33.3 558.2 28.0C565.6 2.9 565.4 3.5 564.3 3.5C561.5 3.5 537.7 19.5 528.7 27.4C515.5 39.0 503.9 54.4 500.1 65.6C499.4 67.3 500.4 67.3 490.3 65.8C467.8 62.4 437.8 62.4 414.0 65.8C400.0 67.8 392.2 69.3 380.3 72.3C341.6 82.0 288.1 108.1 252.3 134.7C235.0 147.6 201.7 179.4 186.2 197.8C179.0 206.3 172.8 215.1 145.3 256.0C141.5 261.6 137.3 267.7 136.1 269.5C130.2 278.0 124.0 286.6 121.8 289.5C120.4 291.3 117.5 295.1 115.3 298.0C113.1 300.9 111.2 303.4 111.0 303.5C110.9 303.6 109.7 305.0 108.5 306.5C92.3 326.5 70.3 348.1 51.1 362.7C42.7 369.1 25.0 379.8 15.4 384.3C14.3 384.8 13.5 385.5 13.5 385.9C13.5 386.9 23.2 386.4 31.5 385.0Z"/><path style="fill:var(--logo-teal,#05d6ba)" fill-rule="evenodd" d="M93.0 421.7C124.6 418.5 147.0 412.7 170.5 401.4C186.5 393.7 199.4 385.0 217.0 369.8C222.9 364.7 235.7 351.8 242.3 344.5C247.0 339.2 252.8 332.7 253.0 332.5C253.2 332.4 255.5 329.7 258.2 326.5C269.8 313.0 286.2 296.7 296.8 288.4C299.5 286.2 302.2 284.0 302.8 283.6C308.0 279.2 319.0 271.5 329.2 265.2C354.5 249.5 378.2 240.3 401.2 237.2C407.3 236.4 427.1 235.7 429.1 236.2C429.9 236.4 431.3 237.8 432.9 239.9C437.7 246.3 441.7 249.2 454.2 255.6C467.7 262.4 470.4 264.6 476.8 273.6C479.1 276.9 481.7 279.2 493.9 289.4C501.8 296.0 510.8 303.7 514.0 306.5C517.2 309.3 521.3 313.0 523.2 314.7C542.8 331.7 549.4 342.4 547.5 354.2C545.7 366.0 535.2 374.5 524.9 372.6C518.5 371.4 515.3 369.3 510.5 363.0C499.1 348.1 482.8 342.1 451.0 341.0C442.7 340.7 437.7 340.3 435.5 339.8C412.7 334.1 395.0 319.1 387.5 299.1C385.4 293.6 384.9 293.4 382.9 298.0C380.5 303.9 379.4 308.8 379.1 315.9L378.8 322.6L369.8 325.7C349.4 332.8 332.1 341.4 313.8 353.8C293.6 367.3 275.2 386.4 267.0 402.4C265.7 405.1 266.1 405.0 271.4 401.8C273.8 400.4 277.7 398.0 280.0 396.7C282.3 395.3 287.4 392.2 291.4 389.8C328.2 367.5 367.6 350.1 390.6 346.0C394.4 345.3 394.0 345.2 400.4 349.4C408.9 354.9 414.4 357.4 423.2 359.6C426.7 360.4 429.7 360.6 444.2 361.0C472.6 361.7 482.1 364.0 491.1 372.5C494.7 375.8 496.4 378.0 500.6 384.5C506.2 393.0 516.6 400.2 526.6 402.3C542.6 405.6 557.5 397.2 565.8 380.2C572.4 366.6 573.7 352.8 569.6 339.8C568.8 337.3 565.1 330.1 562.3 325.8C556.9 317.5 546.2 306.8 520.2 284.0C516.7 280.8 513.3 277.8 512.8 277.3C512.2 276.8 509.3 274.3 506.2 271.7C498.2 264.9 497.5 264.1 494.0 256.5C486.2 239.3 479.5 231.9 464.6 223.8C458.3 220.4 457.9 219.7 457.6 214.1C457.3 208.1 458.3 202.2 462.5 185.3C466.8 167.7 466.8 167.5 465.9 167.5C464.8 167.5 459.1 170.6 453.2 174.4C439.3 183.4 428.5 195.6 422.8 208.6C421.9 210.6 421.1 212.5 420.8 212.9C420.5 213.3 417.9 213.5 410.5 213.5C375.8 213.5 343.7 221.5 309.0 238.8C288.6 249.0 272.3 260.0 257.5 273.4C253.0 277.5 240.2 290.5 236.5 294.8C231.1 301.0 219.1 315.0 215.0 320.0C201.8 336.1 182.7 355.8 172.2 364.2C144.3 386.5 108.7 404.3 74.2 413.2C66.8 415.2 47.3 419.0 44.9 419.0C43.1 419.0 42.6 419.9 44.1 420.4C50.4 422.8 76.2 423.4 93.0 421.7Z"/></symbol></defs></svg>
 <div id="layer"></div>
 
 <script>
@@ -1117,7 +1319,7 @@ function renderTabs(){
   const bot = [["today","Home","today"],["todo","To-Do","check"],["calendar","Calendar","cal"],["mares","Horses","barn"],["account","Account","team"]];
   $("#tabs").innerHTML = bot.map(([v,l,i]) => `<button class="tab" data-nav="${v}" ${(k===v || (v==="mares" && horses))?'aria-current="page"':""}>${svg(i)}<span>${l}</span></button>`).join("");
 }
-function go(v){ ui.view = v; ui.mare = null; ui.foal = null; ui.stud = null; try{ history.replaceState(null,"","#"+v);}catch(_){} close(); render(); window.scrollTo(0,0); }
+function go(v){ if (cloud && v === "team" && sb) loadMembers().then(render).catch(() => {}); ui.view = v; ui.mare = null; ui.foal = null; ui.stud = null; try{ history.replaceState(null,"","#"+v);}catch(_){} close(); render(); window.scrollTo(0,0); }
 function render(){
   renderTabs();
   const app = $("#app"), ae = document.activeElement;
@@ -1174,6 +1376,37 @@ function taskRow(t, showHorse=true){
     ${t.done ? `<span class="due">${t.doneAt?short(t.doneAt):""}</span>` : dueLabel(t.due)}
   </div>`;
 }
+// ---------- the ring ----------
+// One mark for every mare, drawn like the wordmark's ring and cell: pregnant mares fill toward day 340 (--gold token = foaling
+// window from day 320); open mares circle their heat cycle (same token = heat window). The cell is today.
+function ringState(m){
+  const g = gestDay(m);
+  if (g != null){ const p = Math.max(0, Math.min(1, g / GEST)); return {kind:"preg", p, big:String(g), small:"day", watch:g >= 320, win:[320 / GEST, 1], label:`Day ${g} of ${GEST}, due ${short(dueDate(m))}`}; }
+  if (notPregnant(m)){ const ci = cycleInfo(m);
+    if (ci){ const L = ci.L, p = Math.max(0, Math.min(1, (L - diff(ci.nextOv, TODAY)) / L)), d = Math.max(0, diff(ci.heatFrom, TODAY));
+      return {kind:"cycle", p, ci, big: ci.inHeatNow ? "Heat" : d + "d", small: ci.inHeatNow ? "now" : "to heat", heat:ci.inHeatNow, win:[(L - 5) / L, 1], label: ci.inHeatNow ? "In heat window now" : `Heat expected ${short(ci.heatFrom)}`}; } }
+  return {kind:"idle", p:0, big: m.status === "foaled" ? "Foaled" : "Open", small:"", label: STATUS[m.status] || "Open"};
+}
+function ring(m, size, st){
+  const s = st || ringState(m), a = s.p * 2 * Math.PI, ox = 50 + 42 * Math.sin(a), oy = 50 - 42 * Math.cos(a);
+  const seg = (from, to, cls) => `<circle class="${cls}" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${((to - from) * 100).toFixed(2)} 100" stroke-dashoffset="${(-from * 100).toFixed(2)}" transform="rotate(-90 50 50)"/>`;
+  const big = size === "sm" ? (s.kind === "preg" ? s.big : "") : s.big;
+  return `<span class="ring ring-${size} k-${s.kind}${s.watch ? " watch" : ""}${s.heat ? " heat" : ""}" role="img" aria-label="${esc(s.label)}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="rt" cx="50" cy="50" r="42"/>${s.win ? seg(s.win[0], s.win[1], "rw") : ""}${s.p > 0.004 ? seg(0, s.p, "rp") : ""}${s.kind !== "idle" ? `<circle class="ro" cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="7"/>` : ""}</svg><span class="ring-c">${big ? `<b>${big}</b>` : ""}${s.small && size !== "sm" ? `<small>${s.small}</small>` : ""}</span></span>`;
+}
+// Home: the herd as a row of rings, most urgent first (close to foaling, in heat, then by due date).
+function herdStrip(mares){
+  if (!mares.length) return "";
+  const st = new Map(mares.map(m => [m.id, ringState(m)]));
+  const rank = m => { const s = st.get(m.id), g = gestDay(m); return g != null && g >= 300 ? 0 : s.heat ? 1 : g != null ? 2 : s.kind === "cycle" ? 3 : 4; };
+  const key = m => { const s = st.get(m.id); return s.kind === "idle" ? 0 : -s.p; };
+  const line = m => { const s = st.get(m.id), g = gestDay(m); return g != null ? (g >= GEST ? "Past due" : "Due " + short(dueDate(m))) : s.heat ? "In heat" : s.kind === "cycle" ? "Heat " + short(s.ci.heatFrom) : (STATUS[m.status] || "Open"); };
+  const list = mares.slice().sort((a, b) => rank(a) - rank(b) || key(a) - key(b) || String(a.name).localeCompare(String(b.name)));
+  return `<div class="herd" role="list" aria-label="Your mares">${list.map(m => `<button class="herd-m" role="listitem" data-mare="${m.id}">${ring(m, "md", st.get(m.id))}<b>${esc(m.name)}</b><span>${line(m)}</span></button>`).join("")}</div>`;
+}
+function gestRow(m){
+  const s = ringState(m); if (s.kind === "idle") return ""; const g = gestDay(m);
+  return `<div class="gest-row">${ring(m, "sm", s)}<span>${g != null ? `Day <b>${g}</b> of ~${GEST}, due <b>${short(dueDate(m))}</b>` : `Ovulation expected about <b>${short(s.ci.nextOv)}</b>`}</span></div>`;
+}
 function gestBar(m, compact){
   const g = gestDay(m); if (g == null) return "";
   const pct = Math.max(0, Math.min(100, g / GEST * 100)), watch = g >= 320;
@@ -1188,7 +1421,7 @@ function mareCard(id){
     <div class="mare-h">${cover(m)}<h3>${esc(m.name)}${m.sample?'<span class="tag">Sample</span>':""}</h3><span class="pill ${m.status}">${STATUS[m.status]||"Open"}</span></div>
     <div class="sub">${esc([age!=null?age+" yrs":"", m.breed, m.color].filter(Boolean).join(" · "))}</div>
     ${chipsFor(m)}
-    ${gestBar(m, true)}
+    ${gestRow(m)}
     ${m.status==="foaled"&&m.foalDate?`<div class="next muted">Foaled ${short(m.foalDate)} · foal ${diff(TODAY,m.foalDate)} days old</div>`:""}
     ${nt ? `<div class="next"><span class="cat c-${nt.cat}"><i></i></span><span>${esc(nt.title)}</span>${dueLabel(nt.due)}</div>` : `<div class="next muted">No open checklist items</div>`}
     ${cardCost(id)}
@@ -1239,9 +1472,9 @@ function viewMare(id){
   <section class="sec"><div class="sec-h"><h2>Notes</h2></div><div class="pf"><textarea data-mf="mare:${id}:notes" rows="3" placeholder="Foaling history, temperament, meds…" ${canWrite?"":"disabled"}>${esc(m.notes)}</textarea></div></section>
   ${histSec(id)}`;
   return head + `  <div class="mare-sum"><div class="sub">${esc([age!=null?age+" yrs":"", m.breed, m.color].filter(Boolean).join(" · "))}</div>${chipsFor(m)}</div>
-  ${g != null ? `<section class="sec"><div class="big-gest"><div class="d">Day ${g} <small>of ~${GEST} days · from ${m.ovulationDate?"ovulation":"breeding date"} · due ${short(dueDate(m))}</small></div>${gestBar(m)}<div class="chips">${seasonChip(m)}<span class="chip sw-ideal">Pre-foaling vaccines ${short(addDays(dueDate(m), -30))}</span><span class="chip">Foal will be ${ageAtTwo(dueDate(m))} months old on Jan 1, ${parse(dueDate(m)).getFullYear()+2}, when it's a two-year-old</span></div></div></section>` : ""}
+  ${g != null ? `<section class="sec"><div class="big-gest"><div class="bg-top">${ring(m, "lg")}<div class="bg-t"><div class="d">Due ${short(dueDate(m))}</div><p>${GEST - g > 0 ? `<b>${GEST - g} days</b> to go` : `<b>${g - GEST} days</b> past due`}, counted from ${m.ovulationDate ? "ovulation" : "her breeding date"} on ${short(anchor(m))}.</p>${(() => { const nx = PREG.find(x => x.d > g && x.d < GEST); return nx ? `<p><b>Next:</b> ${esc(nx.t.split(" · ")[0])}, ${short(addDays(anchor(m), nx.d))}</p>` : ""; })()}</div></div><div class="chips">${seasonChip(m)}<span class="chip sw-ideal">Pre-foaling vaccines ${short(addDays(dueDate(m), -30))}</span><span class="chip">Foal will be ${ageAtTwo(dueDate(m))} months old on Jan 1, ${parse(dueDate(m)).getFullYear()+2}, when it's a two-year-old</span></div></div></section>` : ""}
   ${(m.status === "open" || (m.status === "foaled" && carries(m))) ? (() => { const w = currentCrop(), st = seasonStatus(w); return `<section class="sec"><div class="howto"><b>${w.year} foal crop · ${esc(st.t)}</b><span>Breed ${esc(m.name)} ${short(w.open)} – ${short(w.close)} to foal ${MONTHS_L[season().start-1]}–${MONTHS_L[season().end-1]} (${MONTHS_L[season().ideal-1]} is ideal: breed ${short(w.idealFrom)} – ${short(w.idealTo)}). ${TODAY >= w.open ? `Bred today, she'd foal about ${short(addDays(TODAY, GEST))}, ${parse(addDays(TODAY, GEST)).getFullYear()}.` : ""}</span></div></section>`; })() : ""}
-  ${stud && hasColl(stud) && !m.ovulationDate ? `<section class="sec"><div class="howto"><b>${esc(stud.name)} collects ${esc(collLabel(stud))}</b><span>Next collections: ${nc.map(wdShort).join(", ")}. Her pre-breeding ultrasound is set for the day before the next one${shipsCooled(stud) ? " that can ship and arrive (no Sunday or carrier-holiday deliveries)" : ""}.</span>${canWrite?`<div class="row-btns"><button class="btn sm" data-stud="${stud.id}">Stallion profile</button><button class="btn sm primary" data-act="order" data-id="${stud.id}">Order semen</button></div>`:""}</div></section>` : ""}
+  ${stud && hasColl(stud) && !m.ovulationDate ? `<section class="sec"><div class="howto"><b>${esc(stud.name)} collects ${esc(collLabel(stud))}</b><span>Next collections: ${nc.map(wdShort).join(", ")}. Her pre-breeding ultrasound is set for the day before the next one${shipsCooled(stud) ? " that can ship and arrive (no Sunday or carrier-holiday deliveries)" : ""}.</span>${canWrite?`<div class="row-btns"><button class="btn sm" data-stud="${m.stallionId}">Stallion profile</button><button class="btn sm primary" data-act="order" data-id="${m.stallionId}">Order semen</button></div>`:""}</div></section>` : ""}
   ${cycleCard(id)}
   <section class="sec"><div class="sec-h"><h2>Reminders & care</h2><span class="sp"></span>${canWrite?`<button class="btn sm" data-act="add-task" data-id="${id}">+ Task</button>`:""}</div>
     <div class="list">${open.length ? open.map(t=>taskRow(t,false)).join("") : `<div class="empty-row">${m.status==="open"?"Check Ovulated in the action chart to build her breeding checklist.":"All caught up."}</div>`}</div>
@@ -1300,11 +1533,13 @@ function viewOrders(){
 function viewTeam(){
   const ids = new Set(); for (const c of ["mares","tasks","studs","orders","expenses"]) for (const v of Object.values(S[c])) ["createdBy","assignee","doneBy","requestedBy","paidBy"].forEach(f=>v[f]&&ids.add(v[f]));
   if (me.id) ids.add(me.id);
-  if (cloud) for (const x of barnMembers) ids.add(x.user_id);
+  if (cloud) for (const x of barnMembers) if (x.role !== "Pending") ids.add(x.user_id);
+  const pend = cloud ? barnMembers.filter(x => x.role === "Pending") : [], iOwn = cloud && roleOf(me.id) === "Owner";
   const open = openTasks();
   const people = [...ids].map(id => ({id, n: open.filter(t=>t.assignee===id).length, over: open.filter(t=>t.assignee===id && t.due<TODAY).length}));
   const unassigned = open.filter(t=>!t.assignee && diff(t.due,TODAY)<=14);
   return `${pageBar("Team", crumb("account","Account"))}
+  ${pend.length ? `<section class="sec"><div class="sec-h"><h2>Waiting to join · ${pend.length}</h2></div><div class="list">${pend.map(x => `<div class="person" style="flex-wrap:wrap"><span class="n">${esc(x.display_name || x.email || "New member")}<br><span class="muted" style="font-size:13px;font-weight:500">${esc(x.email || "")}${x.requested_role ? " · asked to join as " + esc(x.requested_role) : ""}</span></span>${iOwn ? `<select class="datein" id="ap-${esc(x.user_id)}" aria-label="Role for ${esc(x.display_name || "new member")}">${ROLES.filter(r => r !== "Owner").map(r => `<option ${r === (x.requested_role || "Staff") ? "selected" : ""}>${r}</option>`).join("")}</select><button class="btn sm primary" data-approve="${esc(x.user_id)}">Approve</button><button class="btn sm" data-decline="${esc(x.user_id)}">Decline</button>` : `<span class="muted" style="font-size:13px">The owner approves</span>`}</div>`).join("")}</div><p class="hint">They entered this barn's code. They see nothing here until you approve them.</p></section>` : ""}
   <section class="sec"><div class="sec-h"><h2>On this barn</h2></div>
     <div class="list">${people.length ? people.map(p=>`<div class="person"><img src="${esc(pav(p.id))}" alt=""><span class="n">${esc(pname(p.id))}${p.id===me.id?' <span class="muted">(you)</span>':""}</span><span class="muted" style="font-size:13px">${p.n} open${p.over?` · <span style="color:var(--warn)">${p.over} late</span>`:""}</span><select class="datein" data-role="${esc(p.id)}" aria-label="Role" ${canWrite?"":"disabled"}>${ROLES.map(r => `<option ${roleOf(p.id)===r?"selected":""}>${r}</option>`).join("")}</select></div>`).join("") : `<div class="empty-row">${local?"Team members appear once the barn is saved.":"Just you so far."}</div>`}</div></section>
   ${cloud ? barnSection() : ""}<section class="sec" ${cloud?"hidden":""}><div class="howto"><b>Add hands, vets and trainers</b><ol><li>Tap Share on this page.</li><li>Add each person and give them Contributor access so they can tick off tasks.</li><li>Assign any checklist item by tapping it.</li></ol></div></section>
@@ -1492,6 +1727,7 @@ function studForm(sid){
 }
 function orderForm(sid){
   const s = S.studs[sid], mares = arr("mares").filter(m=>m.status!=="in-foal");
+  if (!s){ toast("That stallion is no longer listed"); return; }
   const types = (s.ship||[]).filter(x=>x!=="Live cover");
   sheet(`<h2>Order semen · ${esc(s.name)}</h2><form class="form" id="of">
     <div class="field"><label for="o-mare">For mare</label><select id="o-mare" name="mareId" required>${mares.length?mares.map(m=>`<option value="${m.id}">${esc(m.name)} (${STATUS[m.status]})</option>`).join(""):'<option value="">Add a mare first</option>'}</select></div>
@@ -1748,7 +1984,7 @@ function expForm(eid, pre){
     <div class="two"><div class="field"><label for="e-method">Method</label><select id="e-method" name="method"><option value=""></option>${METHODS.map(x=>`<option ${e.method===x?"selected":""}>${x}</option>`).join("")}</select></div>
       <div class="field"><label for="e-by">Paid by</label><select id="e-by" name="paidBy">${people.map(id => `<option value="${esc(id)}" ${e.paidBy===id?"selected":""}>${esc(pname(id))}${id===me.id?" (you)":""}</option>`).join("")}</select></div></div>
     <div class="checks"><label><input type="checkbox" name="reimburse" ${e.reimburse?"checked":""}> Paid out of pocket, owed back</label>${e.reimburse?`<label><input type="checkbox" name="reimbursed" ${e.reimbursed?"checked":""}> Repaid</label>`:""}</div>`}
-    ${e.receipt ? `<div class="receipt">${/^image\//.test(e.receipt.type||"") ? `<img src="/_blob/${esc(e.receipt.id)}" alt="Receipt">` : `<a href="/_blob/${esc(e.receipt.id)}" target="_blank" rel="noopener">${esc(e.receipt.name||"Receipt")}</a>`}<label><input type="checkbox" name="dropReceipt"> Remove</label></div>` : ""}
+    ${e.receipt ? `<div class="receipt">${/^image\//.test(e.receipt.type||"") ? `<img src="${esc(photoUrl(e.receipt))}" alt="Receipt">` : `<a href="${esc(photoUrl(e.receipt))}" target="_blank" rel="noopener">${esc(e.receipt.name||"Receipt")}</a>`}<label><input type="checkbox" name="dropReceipt"> Remove</label></div>` : ""}
     ${assets && canWrite ? `<div class="field"><label for="e-file">${e.receipt?"Replace receipt":"Receipt or invoice"}</label><input id="e-file" name="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf">${sampleImg ? `<div class="row-btns" style="margin-top:6px"><button class="btn sm primary" type="button" id="scanBtn">Scan receipt with AI</button><span class="hint">Fills vendor, date, amount and category from the photo.</span></div>` : ""}</div>` : ""}
     <div class="field"><label for="e-notes">Notes</label><textarea id="e-notes" name="notes" placeholder="Invoice #, drug lot, what was done">${esc(e.notes)}</textarea></div>
     ${e.taskId && S.tasks[e.taskId] ? `<div class="hint">Linked to checklist item: ${esc(S.tasks[e.taskId].title)}</div>` : ""}${e.orderId ? `<div class="hint">Linked to a semen order.</div>` : ""}
@@ -2129,7 +2365,34 @@ document.addEventListener("click", async ev => {
   else if (a === "undo-sale"){ const fo = S.foals[fid]; for (const s of ["_sale","_comm","_fees","_mkt"]) if (S.expenses[fid+s]) await del("expenses", fid+s); await put("foals", fid, {...fo, status: fo.asking ? "listed" : "raising", soldOn:"", soldPrice:0, buyer:"", saleType:""}); toast("Sale undone"); }
 });
 
-const photoUrl = p => LURL[p.id] || (CLOUD_MEDIA && String(p.id).includes("/") ? CLOUD_MEDIA + p.id : "/_blob/" + p.id);
+// Cloud files are private. A link is signed for an hour, reused for 50 minutes, then renewed.
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==", SIGNED = {}, signWant = new Set(); let signTimer = null;
+const isCloudFile = id => !!CLOUD_MEDIA && String(id).includes("/");
+async function signNow(){
+  signTimer = null; const ids = [...signWant]; signWant.clear(); if (!ids.length || !sb) return;
+  let changed = false;
+  for (let i = 0; i < ids.length; i += 100){
+    const part = ids.slice(i, i + 100);
+    try { const {data} = await sb.storage.from("media").createSignedUrls(part, 3600);
+      part.forEach((path, j) => { const r = (data || [])[j]; if (r && r.signedUrl){ LURL[path] = r.signedUrl; SIGNED[path] = Date.now() + 50 * 60000; changed = true; } else SIGNED[path] = Date.now() + 5 * 60000; });
+    } catch(_){ for (const path of part) SIGNED[path] = Date.now() + 60000; }
+  }
+  if (changed) render();
+}
+const photoUrl = p => { const id = String(p.id);
+  if (!isCloudFile(id)) return LURL[id] || "/_blob/" + id;
+  if (!SIGNED[id] || SIGNED[id] < Date.now()){ SIGNED[id] = Date.now() + 15000; signWant.add(id); if (!signTimer) signTimer = setTimeout(signNow, 40); }
+  return LURL[id] || BLANK; };
+// A fresh link for code that reads the file itself (re-reading a card, opening a stale link).
+async function mediaUrl(p){ const id = String(p.id); if (!isCloudFile(id)) return photoUrl(p); const {data} = await sb.storage.from("media").createSignedUrl(id, 300); return (data && data.signedUrl) || ""; }
+// A page left open for over an hour holds expired links: sign again at the moment of the click.
+document.addEventListener("click", ev => {
+  const a = ev.target.closest && ev.target.closest('a[href*="/storage/v1/object/sign/media/"]'); if (!a) return;
+  const m = /\/object\/sign\/media\/([^?]+)/.exec(a.getAttribute("href") || ""); if (!m) return; const path = decodeURIComponent(m[1]);
+  if (SIGNED[path] && Date.now() < SIGNED[path] + 9 * 60000) return;   // signed under an hour ago: still good
+  ev.preventDefault(); const w = window.open("about:blank", "_blank");
+  mediaUrl({id:path}).then(u => { if (w && u) w.location.href = u; else if (w) w.close(); }).catch(() => { if (w) w.close(); });
+});
 function thumbs(kind, id, photos, big, canAdd = true){
   const ps = photos || [];
   const add = canAdd && canWrite && assets ? `<label class="thumb add" title="Add photo">+<span>Photo</span><input type="file" accept="image/*" data-photo-add="${kind}:${id}" hidden></label>` : "";
@@ -2188,7 +2451,7 @@ function viewStud(sid){
   const nc = nextCollections(s, 6), ts = studTasks(sid).filter(t => !t.done), bredTo = arr("mares").filter(m => m.stallionId === sid);
   return `${pageBar(esc(s.name) + (s.sample?'<span class="tag">Sample</span>':""), `${mine ? crumb("stallions","My stallions") : crumb("search","Stallion search")}<span>›</span><span>Stallion profile</span>`, `<span class="fee">${money(s.fee||0,false)} stud fee</span>`)}
   ${studHeader(sid, mine)}
-  ${portalCard(s, mine)}
+  ${portalCard({...s, id: sid}, mine)}
   ${nc.length ? (() => { const hs = shipsCooled(s) ? upcomingHolidays(60) : []; return `<section class="sec"><div class="sec-h"><h2>Breeding calendar</h2><span class="eyebrow">Next collections · ${esc(collLabel(s))}</span></div><div class="chips">${nc.map(d => shipChip(s, d)).join("")}</div>${hs.length ? `<p class="hint">Carrier holidays ahead: ${hs.map(h => `${esc(wdShort(h.d))} ${esc(h.n)}${h.block ? " (no delivery)" : ""}`).join(" · ")}.</p>` : ""}<div class="row-btns"><button class="btn sm" data-shipcal="${s.id || sid}">FedEx shipping calendar</button></div><p class="hint">Select him for a mare and her pre-breeding ultrasound lands the day before his next collection that can ship cooled and arrive. Sundays, carrier holidays${s.satShip==="no"?", Saturdays":""} and his not-shipping dates are skipped.</p></section>`; })() : ""}
   ${s.sireLine ? `<section class="sec"><div class="sec-h"><h2>Pedigree & record</h2></div><div class="notes">${esc(s.sireLine)}</div></section>` : ""}
   ${bredTo.length ? `<section class="sec"><div class="sec-h"><h2>Mares booked to him</h2></div><div class="mares">${bredTo.map(m => mareCard(m.id)).join("")}</div></section>` : ""}
@@ -2481,7 +2744,7 @@ function cardReview(job, q){
 }
 async function cardReread(mareId, i){
   const m = S.mares[mareId], c = (m.cards || [])[+i]; if (!c || !c.id) return;
-  try { const b = await (await fetch(photoUrl(c))).blob(); const f = new File([b], c.name || "card", {type: c.type || b.type}); cardNext([{mareId, file:f, name:c.name || "Card", ref:c}]); }
+  try { const b = await (await fetch(await mediaUrl(c))).blob(); const f = new File([b], c.name || "card", {type: c.type || b.type}); cardNext([{mareId, file:f, name:c.name || "Card", ref:c}]); }
   catch(_){ toast("Couldn't open that card. Try uploading it again."); }
 }
 async function cardTemplate(){
@@ -2629,19 +2892,20 @@ function viewVet(){
   const ML = mares.filter(x => inF(x) && (!q || (x.m.name + " " + x.f.name + " " + (x.m.breed || "")).toLowerCase().includes(q))).sort((a, b) => a.m.name.localeCompare(b.m.name));
   const ref = x => `${x.f.id}|${x.mid}`;
   const sumX = t => t ? [t.lo && "L " + t.lo, t.ro && "R " + t.ro, t.tone, t.ovulated && "ovulated", t.result].filter(Boolean).join(" · ") : "";
-  return `${pageBar("Vet portal", `${facs.length} facilit${facs.length === 1 ? "y" : "ies"} · ${esc(long(TODAY))}`, `<button class="btn sm" data-vprint="1">Print rounds</button>${cloud ? `<button class="btn sm" data-vreload="1">Refresh</button>` : ""}`)}
-  <section class="sec"><div class="kpis">${kpi("Facilities", facs.length, cloud ? "barns you work with" : "this barn in the preview")}${kpi("Mares", mares.filter(inF).length, "across facilities")}${kpi(ui.vetDays ? "Rounds" : "Today", R.length, late ? late + " overdue" : "none overdue")}${kpi("In heat", heat, "heat window now")}${kpi("Foaling ≤30d", foaling, "due soon")}</div></section>
-  <section class="sec"><div class="sec-h"><h2>Facilities</h2></div><div class="facs">${facs.map(f => { const ms = Object.values(f.mares), td = rounds.filter(x => x.f.id === f.id && x.t.due <= TODAY).length;
-    return `<button class="fac" data-vfac="${esc(f.id)}" aria-pressed="${ff === f.id}"><b>${esc(f.name)}</b><span class="muted">${esc(f.role || "")}${f.current ? " · open now" : ""}</span><span>${ms.length} mares · ${ms.filter(m => m.status === "in-foal").length} in foal · ${ms.filter(m => m.status === "open").length} open</span><span class="${td ? "warn-t" : "muted"}">${td} due today</span></button>`; }).join("")}</div>
-    ${!cloud ? `<p class="hint">Preview shows this barn. With accounts on, every barn that adds you as their vet (or that you join as Vet with their code) shows up here, with all their mares.</p>` : ""}${ff ? `<p class="hint">Filtered to one facility. Tap it again to show all.</p>` : ""}</section>
+  const lastBy = new Map(mares.map(x => [ref(x), x.last])), lastLine = x => { const l = lastBy.get(ref(x)); return l ? `<small>Last exam ${short(l.due)}: ${esc(sumX(l) || l.title)}</small>` : ""; };
+  const stat = (n, label, alert) => `<span class="stat${alert && n ? " alert" : ""}"><b>${n}</b> ${label}</span>`;
+  return `${pageBar("Vet portal", `${facs.length} ${facs.length === 1 ? "barn" : "barns"} · ${esc(long(TODAY))}`, `<button class="btn sm" data-vprint="1">Print rounds</button>${cloud ? `<button class="btn sm" data-vreload="1">Refresh</button>` : ""}`)}
+  <div class="strip">${stat(R.length, ui.vetDays ? `in the next ${ui.vetDays} days` : "due today")}${late ? stat(late, "overdue", true) : ""}${stat(heat, "in heat")}${stat(foaling, "foaling within 30 days")}${stat(mares.filter(inF).length, mares.filter(inF).length === 1 ? "mare" : "mares")}</div>
+  ${facs.length > 1 ? `<section class="sec"><div class="fac-pick">${facs.map(f => { const td = rounds.filter(x => x.f.id === f.id && x.t.due <= TODAY).length;
+    return `<button class="fac" data-vfac="${esc(f.id)}" aria-pressed="${ff === f.id}"><b>${esc(f.name)}</b><span class="${td ? "warn-t" : "muted"}">${td} due</span></button>`; }).join("")}</div>${ff ? `<p class="hint">Showing one barn. Tap it again to show all.</p>` : ""}</section>` : ""}
   <section class="sec"><div class="sec-h"><h2>Rounds</h2><span class="sp"></span><div class="seg" style="margin:0">${[["0","Today"],["7","7 days"],["30","30 days"]].map(([k, v]) => `<button data-vdays="${k}" aria-pressed="${String(ui.vetDays || 0) === k}">${v}</button>`).join("")}</div></div>
-    ${Object.values(byFac).length ? Object.values(byFac).map(g => `<div class="eyebrow" style="margin:10px 0 6px">${esc(g.f.name)} · ${g.list.length}</div><div class="list">${g.list.map(x => `<button class="vrow" data-vopen="${esc(ref(x))}" data-vtask="${esc(x.t.id)}"><span class="cat c-${x.t.cat}"><i></i></span><span><b>${esc(x.m.name)}</b> · ${esc(x.t.title)}${gestDay(x.m) != null ? ` <span class="muted">· day ${gestDay(x.m)}</span>` : ""}</span>${dueLabel(x.t.due)}</button>`).join("")}</div>`).join("") : `<div class="empty-row">No vet work ${ui.vetDays ? "in this window" : "due today"}.</div>`}</section>
-  ${docsDue.filter(inF).length ? `<section class="sec"><div class="sec-h"><h2>Documents due</h2><span class="eyebrow">Coggins, health papers · next 60 days</span></div><div class="list">${docsDue.filter(inF).map(x => `<button class="vrow" data-vopen="${esc(ref(x))}"><span><b>${esc(x.m.name)}</b> · ${esc((DOC_TYPES[x.d.type] || DOC_TYPES.other)[0])} <span class="muted">· ${esc(x.f.name)}</span></span><span class="chip ${x.st.cls}">${esc(x.st.t)}</span></button>`).join("")}</div></section>` : ""}
-  <section class="sec"><div class="sec-h"><h2>Mares</h2><span class="sp"></span><input class="search" id="vetQ" type="search" placeholder="Search mares or facilities" value="${esc(ui.vetQ || "")}" style="max-width:280px"></div>
-    <div class="tbl-wrap"><table class="tbl vtbl"><thead><tr><th>Mare</th><th>Facility</th><th>Status</th><th>Gestation / due</th><th>Last exam</th><th>Next vet item</th><th>Docs</th></tr></thead><tbody>
-    ${ML.length ? ML.map(x => { const g = gestDay(x.m), worst = (x.m.docs || []).map(docState).filter(Boolean).sort((a, b) => a.n - b.n)[0];
-      return `<tr data-vopen="${esc(ref(x))}"><td><b>${esc(x.m.name)}</b></td><td>${esc(x.f.name)}</td><td><span class="pill ${x.m.status}">${STATUS[x.m.status] || ""}</span></td><td>${g != null ? `Day ${g} · due ${short(dueDate(x.m))}` : ""}</td><td>${x.last ? `${short(x.last.due)} · ${esc(sumX(x.last) || x.last.title)}` : `<span class="muted">none</span>`}</td><td>${x.next ? `${esc(x.next.title)} · ${dueLabel(x.next.due)}` : ""}</td><td>${(x.m.docs || []).length ? `${(x.m.docs || []).length}${worst && worst.n <= 30 ? ` <span class="chip ${worst.cls}">${esc(worst.t)}</span>` : ""}` : ""}</td></tr>`; }).join("")
-      : `<tr><td colspan="7" class="muted" style="font-family:var(--f-body)">No mares match.</td></tr>`}</tbody></table></div></section>`;
+    ${Object.values(byFac).length ? Object.values(byFac).map(g => `<div class="eyebrow" style="margin:10px 0 6px">${esc(g.f.name)} · ${g.list.length}</div><div class="list">${g.list.map(x => `<button class="vrow" data-vopen="${esc(ref(x))}" data-vtask="${esc(x.t.id)}"><span class="cat c-${x.t.cat}"><i></i></span><span><b>${esc(x.m.name)}</b> · ${esc(x.t.title)}${gestDay(x.m) != null ? ` <span class="muted">· day ${gestDay(x.m)}</span>` : ""}${lastLine(x)}</span>${dueLabel(x.t.due)}</button>`).join("")}</div>`).join("") : `<div class="list"><div class="empty-row">No vet work ${ui.vetDays ? "in this window" : "due today"}. Switch to 7 days to see what's coming.</div></div>`}
+    ${!cloud ? `<p class="hint">The preview shows this barn. With an account, every barn that adds you as their vet shows up here with its mares.</p>` : ""}</section>
+  ${docsDue.filter(inF).length ? `<section class="sec"><div class="sec-h"><h2>Papers due</h2><span class="eyebrow">Coggins and health papers, next 60 days</span></div><div class="list">${docsDue.filter(inF).map(x => `<button class="vrow" data-vopen="${esc(ref(x))}"><span><b>${esc(x.m.name)}</b> · ${esc((DOC_TYPES[x.d.type] || DOC_TYPES.other)[0])} <span class="muted">· ${esc(x.f.name)}</span></span><span class="chip ${x.st.cls}">${esc(x.st.t)}</span></button>`).join("")}</div></section>` : ""}
+  <section class="sec"><div class="sec-h"><h2>Mares</h2><span class="sp"></span><input class="search" id="vetQ" type="search" placeholder="Search mares or barns" value="${esc(ui.vetQ || "")}" style="max-width:240px"></div>
+    <div class="list">${ML.length ? ML.map(x => { const g = gestDay(x.m), worst = (x.m.docs || []).map(docState).filter(Boolean).sort((a, b) => a.n - b.n)[0];
+      return `<button class="vm" data-vopen="${esc(ref(x))}">${ring(x.m, "sm")}<span class="vm-b"><span class="vm-n"><b>${esc(x.m.name)}</b><span class="pill ${x.m.status}">${STATUS[x.m.status] || ""}</span></span><span class="vm-s">${esc(x.f.name)}${g != null ? ` · day ${g}, due ${short(dueDate(x.m))}` : ""}</span>${x.last ? `<span class="vm-x"><i>Last exam ${short(x.last.due)}:</i> ${esc(sumX(x.last) || x.last.title)}</span>` : ""}${x.next ? `<span class="vm-x"><i>Next:</i> ${esc(x.next.title)} · ${short(x.next.due)}</span>` : ""}${worst && worst.n <= 30 ? `<span class="chip ${worst.cls}">${esc(worst.t)}</span>` : ""}</span></button>`; }).join("")
+      : `<div class="empty-row">No mares match.</div>`}</div></section>`;
 }
 async function vetOpen(ref, taskId){
   const [fid, mid] = ref.split("|");
@@ -3387,8 +3651,9 @@ const initials = n => String(n || "").split(/\s+/).filter(w => /^[A-Za-z]/.test(
 const discOf = () => [...new Set([...DISCIPLINES, ...arr("studs").map(s => s.discipline).filter(Boolean)])].sort();
 const PRINT_L = () => (local || cloud) ? "Print" : "Download to print";
 const breedOptions = () => BREEDS.map(b => `<option value="${esc(b)}" label="${esc(breedLabel(b))}">`).join("");
-const LOGO_SRC = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAIBAQIBAQICAgICAgICAwUDAwMDAwYEBAMFBwYHBwcGBwcICQsJCAgKCAcHCg0KCgsMDAwMBwkODw0MDgsMDAz/2wBDAQICAgMDAwYDAwYMCAcIDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAz/wAARCAFMAZwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD+f+iiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAFCFlJA4FCjJp8RYI2Bkd6EhYjdjAoAb5fvSpDv6H9KfHE0rhVVmZugUZJrtPAPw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NP8Agw+93NIZbmGJV8fWsv5YWX46v8T3/wCKH7d+qarbmw8L20ejWSfKJETBIrwnxB4rv/E2pPdahcy3U0nJLtkflVESgZ5/IUsjoVBB59K46tepU96TPYwWV4bCxtRjZ9+vzYksuT04qNn3HmhzmkrE7wooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigApyNtzwD9abRQBIj5OcBR7VaineL/VTzA+zkVRBwakzimm1qh2TRcOrXaH/AI/LoH/rsaV9avAP+Py8P/bc1RKgmjYKfMzN049i5/adw2c3V1n3lNMNwzj55JD/ALzk1WCgGlqW21YuEbaoV3HJwp/Co24NPpj/AHjQAlFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABS7zSUUABOTRRRQAA4NLvNJRQAu80hOTRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFAH//Z";
-function logoSvg(){ return `<img class="logo" src="${LOGO_SRC}" alt="Marebook" width="412" height="332">`; }
+// The wordmark and the mare-and-foal mark are drawn once as SVG symbols (see the hidden <svg> in the page) and coloured by CSS.
+function logoSvg(){ return `<svg class="logo" viewBox="0 0 2018.0 431.0" role="img" aria-label="Marebook"><use href="#mb-logo"/></svg>`; }
+function markSvg(){ return `<svg class="logo-mark" viewBox="0 0 639.5 431.0" aria-hidden="true"><use href="#mb-mark"/></svg>`; }
 
 // ----- local media store (public demo: photos & video stay on this device) -----
 const LURL = {};
@@ -3532,13 +3797,13 @@ function viewToday(){
   const unpaid = arr("expenses").filter(e => e.kind !== "income" && e.status === "unpaid");
   const sl = seasonLine();
   return `${pageBar(esc(greet), `${esc(cloud ? ((myBarns.find(b => b.id === barnId) || {}).name || a.ranch || "Member home") : (a.ranch || "Member home"))} · ${esc(long(TODAY))}`, barnPicker())}
+  ${herdStrip(mares)}
   <div class="strip">
-    <span class="stat"><b>${mares.length}</b> mares</span><span class="stat"><b>${mares.filter(m => m.status === "in-foal").length}</b> in foal</span>
-    <span class="stat"><b>${arr("foals").filter(f => f.status === "raising" || f.status === "listed").length}</b> foals on the ground</span>
-    ${over.length ? `<span class="stat alert"><b>${over.length}</b> overdue</span>` : ""}
+    ${(n => n ? `<span class="stat" data-nav="foals" role="button" tabindex="0" style="cursor:pointer"><b>${n}</b> ${n === 1 ? "foal" : "foals"} on the ground</span>` : "")(arr("foals").filter(f => f.status === "raising" || f.status === "listed").length)}
+    ${over.length ? `<span class="stat alert" data-nav="todo" role="button" tabindex="0" style="cursor:pointer"><b>${over.length}</b> overdue</span>` : ""}
     ${unpaid.length && !isVetRole() ? `<span class="stat alert" data-go="costs" role="button" tabindex="0" style="cursor:pointer"><b>${money(unpaid.reduce((s,e) => s + (Number(e.amount)||0), 0), false)}</b> unpaid</span>` : ""}
   </div>
-  ${importCard()}
+  ${importCard()}${(n => n && roleOf(me.id) === "Owner" ? `<button class="fold foldbtn" data-nav="team" style="margin-top:14px"><span class="fold-t"><b>${n} ${n === 1 ? "person is" : "people are"} waiting to join this barn</b><small>Approve or decline on the Team page</small></span></button>` : "")(cloud ? barnMembers.filter(x => x.role === "Pending").length : 0)}
   <div class="finder">${combo("cHerd", "Find a mare, foal or stallion…", herd)}${canWrite ? `<button class="btn primary" data-addmenu>+ Add</button>` : ""}</div>
   <div class="home">
     <div class="home-col">
@@ -3644,39 +3909,95 @@ function portalCard(s, mine){
 function adBanner(){
   return `<aside class="ad" aria-label="Sponsored placement"><span class="ad-k">Sponsored placement</span><div class="ad-b"><b>Put your brand in front of every broodmare barn in Parker County.</b><span>Banner placements for vets, feed stores, transport and stallion stations open for the 2027 breeding season.</span></div><button class="btn gold" data-nav="contact" data-topic="Sponsorship / advertising">Advertise with Marebook</button></aside>`;
 }
+// The foaling wheel: a working version of the round gestation chart pinned up in every breeding barn. The calendar
+// ring turns to the ovulation date; the arc is the 340 days that follow, marked with the app's own protocol (PREG).
+function hwDefault(){ const y = +TODAY.slice(0, 4); return TODAY >= `${y}-02-01` && TODAY <= `${y}-06-30` ? TODAY : `${TODAY > `${y}-06-30` ? y + 1 : y}-02-20`; }
+function hwOv(){ return /^\d{4}-\d\d-\d\d$/.test(ui.hwOv || "") ? ui.hwOv : (ui.hwOv = hwDefault()); }
+function hwDial(ov){
+  const C = 220, DEG = 360 / 365, pt = (r, deg) => { const t = deg * Math.PI / 180; return [(C + r * Math.sin(t)).toFixed(1), (C - r * Math.cos(t)).toFixed(1)]; };
+  const arc = (r, a0, a1) => { const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1); return `M${x0} ${y0}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`; };
+  const o = parse(ov), due = addDays(ov, GEST), dm = parse(due).getMonth();
+  let cal = "";
+  for (let i = 0; i < 12; i++){
+    const first = new Date(o.getFullYear(), o.getMonth() + i, 1), next = new Date(o.getFullYear(), o.getMonth() + i + 1, 1);
+    const a0 = ((diff(iso(first), ov) * DEG) % 360 + 360) % 360, mid = ((((diff(iso(first), ov) + diff(iso(next), iso(first)) / 2) * DEG) % 360) + 360) % 360;
+    const [x0, y0] = pt(178, a0), [x1, y1] = pt(206, a0), jan = first.getMonth() === 0, flip = mid > 90 && mid < 270;
+    cal += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="rgb(201 214 232 / .3)" stroke-width="1"/><text class="mo${jan ? " yr" : ""}" text-anchor="middle" x="${C}" y="${flip ? C + 196.5 : C - 187.5}" transform="rotate(${(flip ? mid - 180 : mid).toFixed(1)} ${C} ${C})">${MON[first.getMonth()]}${jan ? " " + first.getFullYear() : ""}</text>`;
+  }
+  const end = GEST * DEG, watch = 320 * DEG, len = (2 * Math.PI * 150 * watch / 360).toFixed(0);
+  const marks = PREG.filter(x => x.exam || x.c === "vaccine").map(x => x.d).concat([320]).filter((d, i, l) => l.indexOf(d) === i).map(d => { const [x, y] = pt(150, d * DEG), [tx, ty] = pt(126, d * DEG); return `<circle cx="${x}" cy="${y}" r="4.5" fill="#04183a" stroke="#c9d6e8" stroke-width="1.5"/><text class="dy" text-anchor="middle" x="${tx}" y="${(+ty + 3.5).toFixed(1)}">${d}</text>`; }).join("");
+  const [dx, dy] = pt(150, end), late = dm >= 4 && dm <= 6, ok = dm <= 3;
+  return `<svg viewBox="0 0 440 440" role="img" aria-label="Foaling wheel: ovulation ${short(ov)}, due ${short(due)} ${parse(due).getFullYear()}">
+    <circle cx="${C}" cy="${C}" r="206" fill="none" stroke="rgb(201 214 232 / .22)"/><circle cx="${C}" cy="${C}" r="178" fill="none" stroke="rgb(201 214 232 / .22)"/>${cal}
+    <circle cx="${C}" cy="${C}" r="150" fill="none" stroke="rgb(255 255 255 / .07)" stroke-width="16"/>
+    <path class="arc" style="--len:${len}" d="${arc(150, 0, watch)}" fill="none" stroke="#05d6ba" stroke-width="16" stroke-linecap="round"/>
+    <path d="${arc(150, watch, end)}" fill="none" stroke="#e6eef9" stroke-width="16"/>
+    ${marks}<circle cx="${dx}" cy="${dy}" r="9" fill="#8ff0e3" stroke="#04183a" stroke-width="2"/>
+    <circle cx="${C}" cy="${C - 150}" r="22" fill="rgb(38 104 214 / .22)"/><circle cx="${C}" cy="${C - 150}" r="12" fill="url(#orbGrad)" stroke="#04183a" stroke-width="2"/>
+  </svg><div class="hw-read"><span>Ovulated ${short(ov)}. Due</span><b>${short(due)}</b><em class="${ok ? "ok" : late ? "late" : "out"}">${parse(due).getFullYear()}. ${ok ? "Inside the January to April foaling window" : late ? "A late foal, May to July" : "Out of season: foals age from January 1"}</em></div>`;
+}
+function hwSched(ov){
+  const d = n => short(addDays(ov, n)), row = (when, what, cls) => `<li${cls ? ` class="${cls}"` : ""}><time>${when}</time><span>${what}</span></li>`;
+  return row(d(14), "14-day ultrasound: pregnancy check, rule out twins") + row(d(25), "25-day ultrasound: heartbeat") + row(`From ${d(35)}`, `35, 45 and 60-day ultrasounds (${d(35)}, ${d(45)}, ${d(60)})`) +
+    row(`From ${d(150)}`, `EHV-1 vaccines at 5, 7 and 9 months (${d(150)}, ${d(210)}, ${d(270)})`) + row(d(GEST - 30), "Pre-foaling vaccines, 30 days before she's due") + row(d(320), "Foaling watch starts: stall, camera, Caslick's") + row(d(GEST), "Due date, day 340", "is-due");
+}
+function hwRange(ov){ const y = ov.slice(0, 4), min = `${y}-02-01`, span = diff(`${y}-06-30`, min); return {min, span, v: Math.max(0, Math.min(span, diff(ov, min)))}; }
+document.addEventListener("input", ev => {
+  const t = ev.target; if (t.id !== "hwDate" && t.id !== "hwTurn") return;
+  const cur = hwOv(), ov = t.id === "hwDate" ? t.value : addDays(hwRange(cur).min, +t.value); if (!/^\d{4}-\d\d-\d\d$/.test(ov)) return;
+  ui.hwOv = ov; const dial = $("#hwDial"), sch = $("#hwSched"); if (!dial || !sch) return;
+  dial.innerHTML = hwDial(ov); const a = dial.querySelector(".arc"); if (a) a.style.animation = "none"; sch.innerHTML = hwSched(ov);
+  const r = hwRange(ov); if (t.id === "hwDate"){ const tr = $("#hwTurn"); tr.max = r.span; tr.value = r.v; } else $("#hwDate").value = ov;
+});
 function viewLanding(){
-  const f = (t, p) => `<div class="feature"><h3>${t}</h3><p>${p}</p></div>`;
-  const flow = [["Plan the crop","Foal Jan–Apr"],["Ovulation","Day 0"],["Pregnancy check","Day 14"],["Heartbeat","Day 25"],["Ultrasounds","35 · 45 · 60"],["EHV-1 vaccines","5 · 7 · 9 mo"],["Pre-foaling vaccines","30 days before due"],["Foaling watch","Day 320"],["Foal heat","6–8 days after"],["Foal care","Plasma → weaning"]];
+  const ov = hwOv(), r = hwRange(ov);
   const studs = arr("studs").sort((a,b) => (b.featured?1:0) - (a.featured?1:0)).slice(0,3);
+  const fake = (p, big, small, o) => ring(null, "md", Object.assign({kind:"preg", p, big, small, win:[320 / GEST, 1], label:""}, o || {}));
+  const def = (t, p) => `<div class="def"><h3>${t}</h3><p>${p}</p></div>`;
   return `<div class="pub">
-  <section class="hero-x"><span class="ring-deco" aria-hidden="true"></span>${logoSvg()}
-    <div class="eyebrow">Weatherford, Texas · For broodmare managers, foal-out farms and stallion stations</div>
-    <h1>Never miss a breeding milestone <em>again.</em></h1>
-    <p>A digital breeding calendar, reminders and horse records in one place. Enter an ovulation date and Marebook schedules every ultrasound, vaccine and foal-care step that follows, for everyone who works your barn.</p>
-    <div class="row-btns"><button class="btn teal" data-nav="join">Start membership</button><button class="btn on-dark" data-auth="login">Log in</button><button class="btn on-dark" data-nav="pricing">See pricing</button></div>
+  <section class="hero-w">
+    <div class="hw-copy"><h1>One ovulation date schedules the next 340 days.</h1>
+      <p class="lede">Tell Marebook when she ovulated. Every ultrasound, vaccine and foaling-watch reminder goes on a calendar your barn and your vet share.</p>
+      <div class="row-btns"><button class="btn teal" data-nav="join">Start membership</button><button class="btn on-dark" data-auth="login">Log in</button><button class="btn on-dark" data-nav="pricing">See pricing</button></div>
+      <p class="fine">Free for your first two mares. Made in Weatherford, Texas.</p></div>
+    <div class="hw"><div class="hw-dial" id="hwDial">${hwDial(ov)}</div>
+      <div class="hw-ctl glass-n"><label for="hwDate">She ovulated on</label><input type="date" id="hwDate" value="${ov}">
+        <input type="range" id="hwTurn" min="0" max="${r.span}" value="${r.v}" aria-label="Turn the wheel: ovulation date, February through June"></div></div>
+    <ol class="hw-sched glass-n" id="hwSched" aria-label="What Marebook puts on the calendar">${hwSched(ov)}</ol>
   </section>
-  ${adBanner()}
-  <section class="pub-sec"><div class="pub-h"><div class="eyebrow">Who it's for</div><h2>One book for the whole breeding operation.</h2></div>
-    <div class="aud">
-      <button data-nav="mare-owners"><span class="n">i.</span><h3>Mare owners</h3><p>Mare profiles, action charts and a calendar that knows her 14, 25, 35, 45 and 60-day checks the moment she ovulates.</p><span class="go">For mare owners →</span></button>
-      <button data-nav="stallion-owners"><span class="n">ii.</span><h3>Stallion owners</h3><p>List your stallion with collection days, LTE, pedigree and shipment costs. Mare owners book shipments from his page.</p><span class="go">For stallion owners →</span></button>
-      <button data-nav="today"><span class="n">iii.</span><h3>Herd management</h3><p>Daily to-do for every hand on the place, grouped by mares, foals and stallions, printable for the barn wall.</p><span class="go">Open the herd app →</span></button>
-    </div></section>
-  <section class="pub-sec"><div class="pub-h"><div class="eyebrow">The calendar runs itself</div><h2>From open mare to weaned foal.</h2><p>Every step lands on the calendar and the daily to-do automatically. Mark it done and the mare's or foal's page updates with it.</p></div>
-    <ol class="flow">${flow.map(([a,b], i) => `<li><i>${i+1}</i><b>${a}</b><span>${b}</span></li>`).join("")}</ol></section>
-  <section class="pub-sec"><div class="pub-h"><div class="eyebrow">Features</div><h2>Built the way a foaling barn works.</h2></div><div class="features">
-    ${f("Ovulation-driven reminders","Carry mares get 14, 25, 35, 45 and 60-day ultrasounds. Donor mares get the day-8 flush. Foal heat lands on days 6–8.")}
-    ${f("Action charts","Left ovary, right ovary, uterine tone and ovulation on every exam. Dictate findings at the chute.")}
-    ${f("Foal care from birth","Plasma, deworming, vaccines and weaning scheduled from the date of birth, with photos and video on every foal.")}
-    ${f("Stallion search","Search by breed and discipline. Pick a stallion and the mare's ultrasound lines up with his collection days.")}
-    ${f("Costs and foal profit","Every stud fee and vet bill, and what each foal really cost against what it sold for.")}
-    ${f("Calendar & QuickBooks","Send reminders to Google or Apple Calendar. Export the year's costs for QuickBooks and your tax preparer.")}
-    ${f("Foaling-season planner","Every foal turns one on January 1. Marebook works back from a January–April foaling window (April is ideal) and shows the breeding dates for every open mare.")}
-    ${f("One barn, one team","Owners, managers, hands and vets work from the same to-do, each with their own role.")}
+  <section class="duo"><div class="lp-h"><h2>Two people open Marebook every morning.</h2></div>
+    <article class="duo-a"><div class="duo-t"><h3>The barn manager</h3><p>The day is already written when you open the app: who gets teased, who sees the vet, which foal is due plasma. Check it off and her record updates for everyone. Print the list for the barn wall.</p><button class="btn" data-nav="mare-owners">For mare owners and barns</button></div>
+      <div class="mock" role="img" aria-label="Sample barn: today's list with four tasks, one checked off, above three mares shown as rings">
+        <div class="mock-rings"><div>${fake(.96, "326", "day", {watch:true})}<span>Cassidy Blue Jazz</span><span>Due Dec 21</span></div><div>${fake(.8, "Heat", "now", {kind:"cycle", heat:true, win:[.76, 1]})}<span>Tuff Dolly Gal</span><span>In heat</span></div><div>${fake(.635, "216", "day")}<span>Juniper Red Moon</span><span>Due Apr 10</span></div></div>
+        <div class="mock-h"><b>Today</b><span>3 open</span></div>
+        <div class="mk done"><i></i><div><b>Tease Tuff Dolly Gal</b><small>Breeding</small></div><em>Done 6:40</em></div>
+        <div class="mk"><i></i><div><b>14-day ultrasound, Little Willow Pep</b><small>Vet, rule out twins</small></div><em>9:00</em></div>
+        <div class="mk"><i></i><div><b>Plasma for the Juniper filly</b><small>Foal care, day 1</small></div><em>Today</em></div>
+        <div class="mk"><i></i><div><b>Move Cassidy Blue Jazz to the foaling stall</b><small>Foaling, set up the camera</small></div><em>Today</em></div></div></article>
+    <article class="duo-a flip"><div class="duo-t"><h3>The veterinarian</h3><p>Every barn you work for, in one rounds list. Her last exam is on screen before you pick up the probe, and you dictate today's findings at the chute. You see records, exams and papers. The barn's costs stay private.</p><button class="btn" data-nav="join">Create a vet account</button></div>
+      <div class="mock" role="img" aria-label="Sample rounds list for a vet: mares at two barns with their last exam findings and today's work">
+        <div class="mock-h"><b>Rounds</b><span>Tuesday, 2 barns</span></div>
+        <div class="mk-g">Hickory Creek Ranch, 2 mares</div>
+        <div class="mk v"><div><b>Tuff Dolly Gal</b><small>Dec 4: left 28 mm follicle, right small, edema 2</small></div><em>Ultrasound</em></div>
+        <div class="mk v"><div><b>Little Willow Pep</b><small>Bred Nov 24, day 13</small></div><em>14-day check</em></div>
+        <div class="mk-g">Brazos Bend, 1 mare</div>
+        <div class="mk v"><div><b>Juniper Red Moon</b><small>Day 216, in foal to Brazos Midnight Cat</small></div><em>EHV-1 vaccine</em></div>
+        <div class="mock-f">Coggins expires in 21 days: Cassidy Blue Jazz</div></div></article>
+  </section>
+  <section class="pub-sec"><div class="lp-h"><h2>Also in the book.</h2></div><div class="deflist">
+    ${def("Action charts","Left ovary, right ovary, uterine tone and ovulation on every exam. Type the findings or dictate them.")}
+    ${def("Heat prediction","Her next heat and ovulation, learned from her own cycle length and updated when she teases in.")}
+    ${def("Foal care from birth","Plasma, deworming, vaccines and weaning scheduled from the date of birth, with photos and video on every foal.")}
+    ${def("Paper cards, read in","Photograph a stall card or vet sheet and Marebook reads the dated entries for you to check and import.")}
+    ${def("Costs and foal profit","Every stud fee and vet bill, and what each foal cost against what it sold for.")}
+    ${def("Papers that expire","Coggins, health certificates and registration papers on her profile, with a reminder before they lapse.")}
+    ${def("Foaling-season planner","Every foal turns one on January 1. Marebook works back from a January to April foal and shows each open mare's breeding dates.")}
+    ${def("One barn, one team","Owners, managers, hands, vets and trainers work from the same list, each with their own role.")}
   </div></section>
-  ${studs.length ? `<section class="pub-sec"><div class="pub-h"><div class="eyebrow">Stallion search</div><h2>Standing this season.</h2><p>${studs.some(s => s.sample) ? "Sample listings shown." : "Listed by their stations."}</p></div><div class="studs-grid">${studs.map(studCard).join("")}</div></section>` : ""}
-  <section class="pub-sec" id="pricing"><div class="pub-h"><div class="eyebrow">Membership</div><h2>Priced by the size of your herd.</h2><p>Bronze, Silver and Platinum tiers by number of horses. Stallion listings are $9.99 a month each.</p></div>${planCards(false)}</section>
-  <section class="cta"><div class="eyebrow" style="color:var(--gold)">Breeding season, handled</div><h2>Put this season's mares on Marebook.</h2><p>Start with two mares free. Upgrade when the barn fills up.</p><div class="row-btns"><button class="btn teal" data-nav="join">Start membership</button><button class="btn on-dark" data-nav="contact">Talk to us</button></div></section>
+  ${studs.length ? `<section class="pub-sec"><div class="lp-h"><h2>Standing this season.</h2><p>Stations list their own stallions with collection days, fees and shipping. A mare's pre-breeding ultrasound lines up with his next collection. ${studs.some(s => s.sample) ? "Sample listings shown." : ""}</p></div><div class="studs-grid">${studs.map(studCard).join("")}</div><div class="row-btns"><button class="btn" data-nav="stallion-owners">List your stallion</button><button class="btn link" data-nav="search">Search all stallions</button></div></section>` : ""}
+  <section class="pub-sec" id="pricing"><div class="lp-h"><h2>Priced by the size of your herd.</h2><p>Stallion listings are $9.99 a month each.</p></div>${planCards(false)}</section>
+  ${adBanner()}
+  <section class="cta"><h2>Put this season's mares on Marebook.</h2><p>Start with two mares free. Upgrade when the barn fills up.</p><div class="row-btns"><button class="btn teal" data-nav="join">Start membership</button><button class="btn on-dark" data-nav="contact">Talk to us</button></div></section>
   </div>`;
 }
 function viewMareOwners(){
@@ -3713,7 +4034,7 @@ function viewStallionOwners(){
   </div></section>
   <section class="pub-sec"><div class="pub-h"><div class="eyebrow">Listing prices</div><h2>Simple, per stallion.</h2></div><div class="plans">
     <div class="plan"><h3>Listing</h3><div class="price">$9.99<small> / month</small></div><div class="hint">or $99 a year</div><ul><li>Full stallion page in Stallion Search</li><li>Shipment orders and contracts</li><li>Collection-day scheduling for mare owners</li></ul><button class="btn sm primary" data-nav="join" data-jt="stallion">List a stallion</button></div>
-    <div class="plan"><h3>Featured</h3><div class="price">$29<small> / month</small></div><div class="hint">per stallion</div><ul><li>Top of his breed in Stallion Search</li><li>Featured on the member home page</li><li>Gold Featured badge</li></ul><button class="btn sm" data-nav="contact" data-topic="Stallion listing">Ask about Featured</button></div>
+    <div class="plan"><h3>Featured</h3><div class="price">$29<small> / month</small></div><div class="hint">per stallion</div><ul><li>Top of his breed in Stallion Search</li><li>Featured on the member home page</li><li>Featured badge</li></ul><button class="btn sm" data-nav="contact" data-topic="Stallion listing">Ask about Featured</button></div>
     <div class="plan"><h3>Platinum members</h3><div class="price">Included</div><div class="hint">one listing</div><ul><li>One stallion listing included with Platinum</li><li>Station tools and shipment tasks</li></ul><button class="btn sm" data-nav="pricing">See Platinum</button></div>
   </div></section>
   <section class="cta"><h2>Standing a stallion this season?</h2><p>Create your station account, add him, and he's in Stallion Search today.</p><div class="row-btns"><button class="btn teal" data-nav="join" data-jt="stallion">Create station account</button></div></section></div>`;
@@ -3755,7 +4076,7 @@ function legalPage(title, intro, secs, other){
 function viewTerms(){
   return legalPage("Terms of Service", `<p>These terms are the agreement between you and ${CO} ("Marebook", "we", "us"), of Weatherford, Texas. By creating an account or using Marebook, you agree to them. If you do not agree, do not use Marebook.</p>`, [
     ["Who can use Marebook", `<p>You must be at least 18 years old and able to enter a contract. If you use Marebook for a ranch, farm, station or other business, you agree to these terms for that business and confirm you are allowed to.</p>`],
-    ["Accounts and barns", `<ul><li>Keep your password private. You are responsible for what happens under your account.</li><li>A barn's owner decides who joins it and what each person can do. Anyone holding your barn's join code can ask to join, so share it only with people you trust.</li><li>You are responsible for the people you invite and for the roles you give them.</li></ul>`],
+    ["Accounts and barns", `<ul><li>Keep your password private. You are responsible for what happens under your account.</li><li>A barn's owner decides who joins it and what each person can do. Anyone holding your barn's join code can ask to join; nobody gets in until the owner approves them. Share the code only with people you trust, and set a new one if it gets out.</li><li>You are responsible for the people you invite and for the roles you give them.</li></ul>`],
     ["Membership and billing", `<p>Marebook's plans and prices are shown in the app. Paid plans are not being charged yet. We will tell you by email before billing begins, and you will not be charged until you choose a paid plan and give a payment method. Prices and plan limits may change; we will tell you before a change affects you.</p>`],
     ["Your records", `<ul><li>The records, photos, videos and documents you put into Marebook are yours.</li><li>You give us permission to store, copy and display them as needed to run Marebook for you and your barn.</li><li>Stallion listings you publish are public. Do not put anything in a listing that you want kept private.</li><li>You are responsible for the accuracy of what you enter and for having the right to upload it.</li></ul>`],
     ["Not veterinary advice", `<p>Marebook is a record-keeping and reminder tool. Its reminder schedules, heat and ovulation predictions, due dates, vaccine timing and shipping-date checks are estimates built from standard defaults and the information you enter. They are not veterinary advice and do not replace your veterinarian's judgment. Confirm every protocol and date with your veterinarian. When Marebook reads a paper record with AI, it can misread it; review every entry before you import it.</p>`],
@@ -3774,7 +4095,7 @@ function viewPrivacy(){
   return legalPage("Privacy Policy", `<p>This policy explains what ${CO} ("Marebook", "we", "us") collects when you use Marebook, how we use it, and who can see it.</p>`, [
     ["What we collect", `<ul><li><b>Account details:</b> your name, email address, password (stored in scrambled form by our sign-in provider; we cannot read it), phone number, farm or ranch name, address or town, position and chosen plan.</li><li><b>Barn records:</b> everything you and your team enter about mares, foals, stallions, exams, breedings, tasks, costs and contracts.</li><li><b>Files:</b> photos, videos and documents you upload.</li><li><b>Change history:</b> a log of who added, changed or deleted each record, and when.</li><li><b>Messages:</b> what you send through Contact us.</li><li><b>Technical data:</b> the companies that host Marebook record standard connection details such as IP address, browser type and time of request.</li></ul>`],
     ["How we use it", `<ul><li>To run Marebook: keeping your records, syncing them to your team and scheduling reminders.</li><li>To send account emails, such as sign-up confirmation and password reset.</li><li>To answer your questions and send notices about the service and Marebook updates. You can opt out of updates that are not about your account.</li><li>To keep Marebook secure and fix problems.</li></ul><p>We do not sell your personal information, and Marebook has no advertising trackers.</p>`],
-    ["Who can see your records", `<ul><li><b>Your barn's team.</b> People you invite see your barn's records according to their role. Vets see records but not costs; viewers cannot edit.</li><li><b>The public.</b> Stallion listings you publish, including the contact details you put on them, are visible to everyone.</li><li><b>Anyone with a file's link.</b> Photos, videos and documents are stored at long, hard-to-guess web addresses that are not password-protected. Anyone who has a file's address can open it, so share those links with care.</li><li><b>Marebook staff</b> who need access to support you or run the service.</li></ul>`],
+    ["Who can see your records", `<ul><li><b>Your barn's team.</b> People you invite see your barn's records according to their role. Vets see records but not costs; viewers cannot edit.</li><li><b>The public.</b> Stallion listings you publish, including the contact details you put on them, are visible to everyone.</li><li><b>Your files.</b> Photos, videos and documents are private to your barn. The app opens them through links that stop working after an hour. The exception is a listed stallion's photos, video and pedigree, which are public like the rest of his listing.</li><li><b>Marebook staff</b> who need access to support you or run the service.</li></ul>`],
     ["Companies that help us run Marebook", `<ul><li><b>Supabase</b> stores the database, sign-in details and files, in the United States.</li><li><b>Netlify</b> hosts the website and app.</li><li><b>Anthropic</b> reads the photo or PDF when you choose to import a paper mare card with AI. The file is sent only when you start an import.</li><li><b>Google Fonts and jsDelivr</b> deliver fonts and code to your browser and receive your IP address when they do.</li></ul><p>Voice dictation uses the speech recognition built into your browser, which may send audio to your browser's maker. We may also disclose information when the law requires it.</p>`],
     ["What is stored on your device", `<p>Marebook keeps a copy of your barn on your phone or computer so it works without a signal, along with your sign-in session and, if you choose "Remember me", your email address. It does not use advertising cookies.</p>`],
     ["Text messages", `<p>Marebook does not send text messages today. If text reminders are added, they will be sent only to people who turn them on.</p>`],
@@ -3910,7 +4231,7 @@ document.addEventListener("submit", async ev => {
   if (f.id === "contactF"){
     ev.preventDefault(); const g = n => val(f, n);
     const inq = {kind:"inquiry", name:g("name"), email:g("email"), phone:g("phone"), topic:g("topic"), message:g("message"), createdAt:new Date().toISOString(), createdBy:me.id};
-    if (CLOUD_ON){ const {error} = await sb.from("signups").insert({kind:"inquiry", data:inq}); if (error){ toast("Couldn't send. Check your connection and try again."); return; } }
+    if (CLOUD_ON){ const {error} = await sb.from("signups").insert({kind:"inquiry", data:inq}); if (error){ toast(/too many|too long|busy/i.test(error.message || "") ? error.message : "Couldn't send. Check your connection and try again."); return; } }
     else await put("members", uid(), inq);
     ui.contactSent = g("name") || "friend"; render(); window.scrollTo(0,0);
   }
@@ -3926,7 +4247,7 @@ document.addEventListener("change", ev => {
 // app stays in on-device preview mode; inside Claude it uses Claude's own storage.
 const CFG = window.MAREBOOK_CONFIG || {};
 const CLOUD_ON = !window.claude && !!(CFG.supabaseUrl && CFG.supabaseAnonKey && window.supabase);
-let sb = null, cloud = false, barnId = null, myBarns = [], barnMembers = [], adminRows = null, cloudErr = "";
+let sb = null, cloud = false, barnId = null, myBarns = [], pendingBarns = [], barnMembers = [], adminRows = null, cloudErr = "";
 let CLOUD_MEDIA = "";
 const REM_KEY = "marebook-remember-session";
 const remember = () => { try { return localStorage.getItem(REM_KEY) !== "0"; } catch(_){ return true; } };
@@ -3994,10 +4315,10 @@ function subscribeBarn(){
   }).subscribe();
 }
 async function loadMembers(){
-  const {data} = await sb.from("barn_members").select("user_id,role,display_name,email").eq("barn_id", barnId);
+  const {data} = await sb.from("barn_members").select("*").eq("barn_id", barnId);
   barnMembers = data || [];
   const mine = barnMembers.find(x => x.user_id === me.id);
-  canWrite = !mine || mine.role !== "Viewer";
+  canWrite = !mine || (mine.role !== "Viewer" && mine.role !== "Pending");
   profiles = Object.fromEntries(barnMembers.map(x => [x.user_id, {name:x.display_name || x.email || "Team member"}]));
 }
 const cloudUser = { async profiles(){ return profiles; } };
@@ -4009,16 +4330,24 @@ const cloudAssets = {
     const path = `${barnId}/${uid()}.${ext}`;
     const {error} = await sb.storage.from("media").upload(path, b, {contentType:type, upsert:false});
     if (error) throw {code: /size/i.test(error.message || "") ? "too_large" : /mime|type/i.test(error.message || "") ? "unsupported_type" : "upstream_error"};
-    return {id:path, url:CLOUD_MEDIA + path, sizeBytes:b.size, contentType:type};
+    try { LURL[path] = URL.createObjectURL(b); SIGNED[path] = Infinity; } catch(_){}   // show it at once from the copy on this device
+    return {id:path, url:LURL[path] || "", sizeBytes:b.size, contentType:type};
   },
-  async delete(id){ try { await sb.storage.from("media").remove([id]); } catch(_){} return {deleted:true}; }
+  async delete(id){ try { await sb.storage.from("media").remove([id]); } catch(_){} delete LURL[id]; delete SIGNED[id]; return {deleted:true}; }
 };
+// The caller's barns. Requests still waiting for an owner's approval are kept apart: they open nothing.
+async function loadMyBarns(){
+  let rows; const r = await sb.rpc("my_barns");
+  if (!r.error) rows = (r.data || []).map(x => ({id:x.barn_id, role:x.role, want:x.requested_role, name:x.name || "Barn", code:x.join_code || ""}));
+  else { const {data, error} = await sb.from("barn_members").select("barn_id,role,barns(name,join_code)").eq("user_id", me.id); if (error) throw error;   // database not yet upgraded
+    rows = (data || []).map(x => ({id:x.barn_id, role:x.role, name:x.barns ? x.barns.name : "Barn", code:x.barns ? x.barns.join_code : ""})); }
+  pendingBarns = rows.filter(b => b.role === "Pending"); return rows.filter(b => b.role !== "Pending");
+}
+const codeFmt = c => c && c.length === 10 ? c.slice(0, 5) + "-" + c.slice(5) : (c || "");
 async function enterCloud(u){
   const meta = u.user_metadata || {};
   me = {id:u.id, name: meta.contact || (u.email || "").split("@")[0], email:u.email};
-  const {data: mem, error} = await sb.from("barn_members").select("barn_id,role,barns(name,join_code)").eq("user_id", u.id);
-  if (error) throw error;
-  myBarns = (mem || []).map(x => ({id:x.barn_id, role:x.role, name:x.barns ? x.barns.name : "Barn", code:x.barns ? x.barns.join_code : ""}));
+  myBarns = await loadMyBarns();
   let fresh = false;
   if (!myBarns.length){
     const {data: bid, error: e2} = await sb.rpc("create_barn", {barn_name: meta.ranch || ((meta.contact || "My") + "'s barn")}); if (e2) throw e2;
@@ -4028,7 +4357,7 @@ async function enterCloud(u){
   let pref = null; try { pref = localStorage.getItem("marebook-barn"); } catch(_){}
   barnId = (myBarns.find(b => b.id === pref) || myBarns[0]).id;
   cloud = true; db = null; local = false; user = cloudUser; assets = cloudAssets; downloads = null;
-  CLOUD_MEDIA = CFG.supabaseUrl.replace(/\/$/, "") + "/storage/v1/object/public/media/";
+  CLOUD_MEDIA = "private";
   for (const c of COLLS) S[c] = {};
   qLoad(); const cached = cacheLoad(); if (cached){ ready = true; render(); }
   await loadMembers(); await loadBarnData();
@@ -4130,7 +4459,7 @@ async function importBackupFile(file){
 }
 async function leaveCloud(){
   try { if (rtChan) sb.removeChannel(rtChan); } catch(_){}
-  cloud = false; barnId = null; myBarns = []; barnMembers = []; adminRows = null; queue = [];
+  cloud = false; barnId = null; myBarns = []; pendingBarns = []; barnMembers = []; for (const k of Object.keys(SIGNED)){ delete SIGNED[k]; delete LURL[k]; } adminRows = null; queue = [];
   for (const c of COLLS) S[c] = {}; ready = true; canWrite = true; me = {id:null};
   try { await loadListingsAnon(); } catch(_){}
 }
@@ -4178,24 +4507,42 @@ function barnSection(){
   return `<section class="sec"><div class="card"><div class="card-h"><h2>Your barn</h2><span class="sp" style="flex:1"></span><span class="pill in-foal">${esc(b.role || "")}</span></div>
     <div class="pf-fields" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">
       ${fld("Barn name", owner ? `<input id="barnName" value="${esc(b.name || "")}">` : `<div class="ro">${esc(b.name || "")}</div>`)}
-      ${fld("Team join code", `<div class="ro big mono" style="letter-spacing:.12em;user-select:all">${esc(b.code || "—")}</div>`)}
+      ${fld("Team join code", `<div class="row"><div class="ro big mono" style="letter-spacing:.1em;user-select:all;flex:1">${esc(codeFmt(b.code) || "—")}</div>${owner ? `<button class="btn sm" data-act="reset-code">New code</button>` : ""}</div>`)}
       ${myBarns.length > 1 ? fld("Switch barn", `<select id="barnSwitch">${myBarns.map(x => `<option value="${x.id}" ${x.id===barnId?"selected":""}>${esc(x.name)} · ${esc(x.role)}</option>`).join("")}</select>`) : ""}
-      ${fld("Join another barn", `<div class="row"><input id="joinCode" maxlength="6" placeholder="6-letter code" style="text-transform:uppercase"><select id="joinAs" aria-label="Join as"><option>Staff</option><option>Vet</option><option>Trainer</option></select><button class="btn sm" data-act="join-barn">Join</button></div>`)}
+      ${fld("Join another barn", `<div class="row"><input id="joinCode" maxlength="12" placeholder="Barn code" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-transform:uppercase"><select id="joinAs" aria-label="Join as"><option>Staff</option><option>Vet</option><option>Trainer</option></select><button class="btn sm" data-act="join-barn">Join</button></div>`)}
     </div>
-    <p class="hint" style="margin:10px 0 0">Share the join code with your barn manager, hands, vet or trainer. They create a Marebook account, enter the code here (vets pick Join as Vet), and see this barn. Vets see records, exams and documents but not costs. Set what each person can do on the Team page; Viewers can look but not change anything.</p></div></section>`;
+    ${pendingBarns.length ? `<div class="list" style="margin-top:12px">${pendingBarns.map(x => `<div class="person"><span class="n">${esc(x.name)}<br><span class="muted" style="font-size:13px;font-weight:500">Waiting for the owner to approve you${x.want ? " as " + esc(x.want) : ""}</span></span><button class="btn sm" data-act="cancel-join" data-id="${esc(x.id)}">Cancel</button></div>`).join("")}</div>` : ""}
+    <p class="hint" style="margin:10px 0 0">Share the join code with your barn manager, hands, vet or trainer. They create a Marebook account and enter the code here (vets pick Join as Vet). Nobody sees the barn until its owner approves them on the Team page. Vets see records, exams and documents but not costs; Viewers can look but not change anything. If a code gets out, the owner can set a new one.</p></div></section>`;
 }
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-theme-pick]"); if (!b) return;
   applyTheme(b.dataset.themePick); b.parentElement.querySelectorAll("[data-theme-pick]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
 });
 document.addEventListener("click", async ev => {
+  const ap = ev.target.closest("[data-approve],[data-decline]"); if (!ap || !cloud) return;
+  if (ap.dataset.approve){ const sel = document.getElementById("ap-" + ap.dataset.approve), role = (sel && sel.value) || "Staff";
+    const {error} = await sb.rpc("set_member_role", {b:barnId, member:ap.dataset.approve, new_role:role}); if (error){ toast(error.message || "Couldn't approve"); return; }
+    await loadMembers(); render(); toast("Approved as " + role); }
+  else { const {error} = await sb.from("barn_members").delete().eq("barn_id", barnId).eq("user_id", ap.dataset.decline); if (error){ toast("Couldn't decline"); return; }
+    await loadMembers(); render(); toast("Request declined"); }
+});
+document.addEventListener("click", async ev => {
   const el = ev.target.closest("[data-act]"); if (!el || !cloud) return;
   if (el.dataset.act === "join-barn"){
-    const code = ($("#joinCode").value || "").trim(); if (code.length < 6){ toast("Enter the 6-letter code"); return; }
+    const code = ($("#joinCode").value || "").replace(/[^a-z0-9]/gi, ""); if (code.length < 6){ toast("Enter the barn's code"); return; }
     const {data, error} = await sb.rpc("join_barn", {code, as_role: ($("#joinAs") || {}).value || "Staff"}); if (error){ toast(error.message || "Couldn't join"); return; }
-    const {data: mem} = await sb.from("barn_members").select("barn_id,role,barns(name,join_code)").eq("user_id", me.id);
-    myBarns = (mem || []).map(x => ({id:x.barn_id, role:x.role, name:x.barns ? x.barns.name : "Barn", code:x.barns ? x.barns.join_code : ""}));
-    await switchBarn(data);
+    if (!data){ toast("No barn has that code. Check it and try again."); return; }
+    myBarns = await loadMyBarns();
+    if (myBarns.some(b => b.id === data)) await switchBarn(data);
+    else { render(); toast("Request sent. The barn's owner approves new members."); }
+  }
+  if (el.dataset.act === "reset-code"){
+    const {data, error} = await sb.rpc("reset_join_code", {b: barnId}); if (error){ toast(error.message || "Couldn't reset the code"); return; }
+    const b = myBarns.find(x => x.id === barnId); if (b) b.code = data; render(); toast("New code set. The old one no longer works.");
+  }
+  if (el.dataset.act === "cancel-join"){
+    const {error} = await sb.from("barn_members").delete().eq("barn_id", el.dataset.id).eq("user_id", me.id); if (error){ toast("Couldn't cancel"); return; }
+    pendingBarns = pendingBarns.filter(b => b.id !== el.dataset.id); render(); toast("Request cancelled");
   }
 });
 document.addEventListener("change", async ev => {
@@ -4217,7 +4564,7 @@ if (!window.claude && "serviceWorker" in navigator && location.protocol === "htt
 const canInstall = () => !window.claude && !isStandalone() && (installEvt || isIOS());
 function installCard(){
   if (!canInstall()) return "";
-  return `<section class="sec"><div class="card install"><div class="install-ic">${logoSvg()}</div><div><b>Put Marebook on your phone</b><span>Opens full screen from your home screen, works in the barn with no signal, and catches up when you're back online.</span></div><button class="btn primary" data-act="install">${installEvt ? "Install app" : "How to install"}</button></div></section>`;
+  return `<section class="sec"><div class="card install"><div class="install-ic">${markSvg()}</div><div><b>Put Marebook on your phone</b><span>Opens full screen from your home screen, works in the barn with no signal, and catches up when you're back online.</span></div><button class="btn primary" data-act="install">${installEvt ? "Install app" : "How to install"}</button></div></section>`;
 }
 document.addEventListener("click", async ev => {
   const el = ev.target.closest('[data-act="install"]'); if (!el) return;
@@ -4298,7 +4645,7 @@ function cycleCard(id){
   const st = ci.fol && ci.fol.k === "hot" ? {cls:"foaled", t:"Ovulation close"} : ci.inHeatNow ? {cls:"bred", t:"In heat window"} : {cls:"in-foal", t:`Heat in ${diff(ci.heatFrom, TODAY)} days`};
   const stud = S.studs[m.stallionId], col = stud ? alignedCollection(stud, ci.nextOv) : null;
   const teases = (m.teases || []).slice(-6).reverse();
-  return `<section class="sec"><div class="card cycle"><div class="card-h"><h2>Heat cycle</h2><span class="sp" style="flex:1"></span><span class="pill ${st.cls}">${esc(st.t)}</span></div>
+  return `<section class="sec"><div class="card cycle"><div class="card-h">${ring(m, "md")}<h2>Heat cycle</h2><span class="sp" style="flex:1"></span><span class="pill ${st.cls}">${esc(st.t)}</span></div>
     <div class="kpis">${kpi("Next heat", `${short(ci.heatFrom)}–${parse(ci.heatTo).getDate()}`, ci.basis === "teasing" ? "from teasing" : ci.basis === "foaling" ? "from foaling date" : "from last ovulation")}${kpi("Ovulation", "~" + short(ci.nextOv), ci.inHeatNow ? "this heat" : "next cycle")}${kpi("Her cycle", ci.L + " days", ci.learned ? `learned from ${ci.learned} cycle${ci.learned>1?"s":""}` : "standard until she has 2 ovulations")}</div>
     ${cycleStrip(ci)}
     ${ci.fol ? `<div class="fol ${ci.fol.k}"><b>${esc(ci.fol.t)}</b><span>${esc(ci.fol.s)}</span></div>` : ""}
@@ -4521,7 +4868,7 @@ render();
   }
   if (!c && CLOUD_ON){
     sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, {auth:{storage:authStore, persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, flowType:"pkce"}});
-    CLOUD_MEDIA = CFG.supabaseUrl.replace(/\/$/, "") + "/storage/v1/object/public/media/";
+    CLOUD_MEDIA = "private";
     local = false; downloads = null;
     const fromLink = /[?&]code=/.test(location.search);
     if (!location.hash && !fromLink) ui.view = "landing";

@@ -6,8 +6,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0a0e10",
-  "theme_color": "#0a0e10",
+  "background_color": "#04183a",
+  "theme_color": "#012556",
   "categories": ["productivity", "business", "lifestyle"],
   "icons": [
     {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
