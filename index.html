@@ -993,6 +993,11 @@ h2,.sec-h h2{font-size:20px}
 .ring-deco::before{background:#06b8a3;box-shadow:0 0 0 5px #a8efe6,0 0 40px rgb(25 227 207 / .45)}
 .eyebrow{color:var(--brass)} .hero-x .eyebrow,.hero-w .eyebrow{color:#7fe9dc}
 .rule{height:3px;background:var(--ring);border-radius:2px}
+.find-shot{margin:4px 0 12px}.find-shot img{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.find-hit{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;padding:8px;margin:6px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.find-hit.main{border-color:var(--ring);box-shadow:0 0 0 2px rgb(5 214 186 / .25)}
+.find-hit img{width:64px;height:64px;object-fit:cover;border-radius:10px;background:var(--sunk)}
+.find-hit span{display:grid;gap:2px}.find-hit small{color:var(--muted)}.find-hit i{font-style:normal;color:var(--muted);font-size:20px}
 .ad .btn.gold{background:transparent;border-color:#19e3cf;color:#19e3cf}
 .ad .btn.gold:hover{background:#19e3cf;color:#03142f}
 </style>
@@ -1443,7 +1448,7 @@ function viewBarn(){
   const counts = s => arr("mares").filter(m => s==="all" || m.status===s).length;
   const seg = `<div class="seg bseg"><button data-bseg="mares" aria-pressed="${ui.barnSeg!=="foals"}">Mare roster ${arr("mares").length}</button><button data-bseg="foals" aria-pressed="${ui.barnSeg==="foals"}">Foals ${arr("foals").length}</button><button data-nav="stallions">My stallions</button></div>`;
   if (ui.barnSeg === "foals") return `${pageBar("Foals", "Horses", canWrite && arr("mares").length ? `<button class="btn sm primary" data-cact="add-foal">+ Add foal</button>` : "")}${seg}${viewFoals()}`;
-  return `${pageBar("Mare roster", "Horses", canWrite ? `<label class="btn sm">Import cards<input type="file" accept="image/*,application/pdf,.csv,text/csv" data-card-up="" multiple hidden></label><button class="btn sm primary" data-act="add-mare">+ Add mare</button>` : "")}${seg}
+  return `${pageBar("Mare roster", "Horses", canWrite ? `<label class="btn sm" title="Take a photo of a horse and open her record">Find by photo<input type="file" accept="image/*" capture="environment" data-find-photo hidden></label><label class="btn sm">Import cards<input type="file" accept="image/*,application/pdf,.csv,text/csv" data-card-up="" multiple hidden></label><button class="btn sm primary" data-act="add-mare">+ Add mare</button>` : "")}${seg}
   <div class="sec">${seasonFold()}</div>
   <div class="sec">
     <input class="search" id="barnQ" type="search" placeholder="Search mares, breeds or stallions" value="${esc(ui.barnQ)}">
@@ -2647,6 +2652,51 @@ async function aiReadCard(file){
   if (!r.ok) throw {code:"failed"};
   return cleanCard(await r.json());
 }
+// ---- Find by photo: match a barn photo against every horse that has a profile photo ----
+async function smallB64(blob, px){
+  let b = blob;
+  try { if (window.createImageBitmap){ const bmp = await createImageBitmap(blob), k = Math.min(1, px / Math.max(bmp.width, bmp.height)); const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height); b = await new Promise(r => c.toBlob(x => r(x || blob), "image/jpeg", .8)); } } catch(_){}
+  return {data: await fileB64(b), mediaType: b.type || "image/jpeg"};
+}
+function horsesWithPhotos(){
+  const out = [];
+  for (const m of arr("mares")) if (m.photos && m.photos[0]) out.push({kind:"mare", id:m.id, name:m.name, photo:m.photos[0], hint:[m.breed, m.color].filter(Boolean).join(", ")});
+  for (const f of arr("foals")) if (f.photos && f.photos[0] && f.status !== "sold" && f.status !== "lost") out.push({kind:"foal", id:f.id, name:f.name, photo:f.photos[0], hint:[f.sex, f.color].filter(Boolean).join(", ")});
+  for (const s of arr("studs")) if (s.photos && s.photos[0] && ownsStud(s)) out.push({kind:"stallion", id:s.id, name:s.name, photo:s.photos[0], hint:[s.breed, s.color].filter(Boolean).join(", ")});
+  return out.slice(0, 40);
+}
+function openHorse(h){ close(); if (h.kind === "mare"){ ui.view = "barn"; ui.mare = h.id; ui.foal = null; ui.stud = null; } else if (h.kind === "foal"){ ui.view = "barn"; ui.barnSeg = "foals"; ui.foal = h.id; ui.mare = null; } else { ui.view = "studs"; ui.stud = h.id; } render(); window.scrollTo(0,0); }
+async function findByPhoto(file){
+  const hs = horsesWithPhotos(), total = arr("mares").length + arr("foals").length;
+  const shot = URL.createObjectURL(file);
+  const box = (body) => sheet(`<h2>Find by photo</h2><div class="find-shot"><img src="${shot}" alt=""></div>${body}`);
+  if (!hs.length){ box(`<p>No horse has a profile photo yet, so there is nothing to compare against. Add a clear side-on or face photo to each mare and foal, then try again.</p><div class="row-btns"><button class="btn" data-close>Close</button></div>`); return; }
+  if (window.claude || !CLOUD_ON){ box(`<p>Photo matching runs in the full app, where it compares your photo with the ${hs.length} horse${hs.length===1?"":"s"} that have profile photos.</p><div class="row-btns"><button class="btn" data-close>Close</button></div>`); return; }
+  box(`<p class="hint">Comparing with ${hs.length} of ${total} horses that have a photo…</p>`);
+  try {
+    const query = await smallB64(file, 1024);
+    const horses = [];
+    for (let i = 0; i < hs.length; i++){
+      const u = await mediaUrl(hs[i].photo); if (!u) continue;
+      try { const b = await (await fetch(u)).blob(); const p = await smallB64(b, 640); horses.push({n:i + 1, hint:hs[i].hint, ...p}); } catch(_){}
+    }
+    if (!horses.length) throw {code:"failed"};
+    const h = {"content-type":"application/json"};
+    if (sb){ try { const ss = (await sb.auth.getSession()).data.session; if (ss) h.authorization = "Bearer " + ss.access_token; } catch(_){} }
+    const r = await fetch("/.netlify/functions/find-horse", {method:"POST", headers:h, body:JSON.stringify({query, horses})});
+    if (r.status === 404 || r.status === 501) throw {code:"not_configured"};
+    if (r.status === 401) throw {code:"auth"};
+    if (!r.ok) throw {code:"failed"};
+    const a = await r.json();
+    const card = (n, main) => { const x = hs[n - 1]; if (!x) return ""; return `<button class="find-hit ${main?"main":""}" data-open-horse="${n}"><img src="${esc(photoUrl(x.photo))}" alt=""><span><b>${esc(x.name)}</b><small>${x.kind === "mare" ? "Mare" : x.kind === "foal" ? "Foal" : "Stallion"}${x.hint ? " · " + esc(x.hint) : ""}</small></span><i aria-hidden="true">›</i></button>`; };
+    const sure = a.match && a.confidence >= 60;
+    box(`${a.match ? `<p>${sure ? `<b>Looks like ${esc(hs[a.match-1].name)}</b> · ${a.confidence}% sure.` : `<b>Maybe ${esc(hs[a.match-1].name)}</b> · only ${a.confidence}% sure.`} ${esc(a.why)}</p>${card(a.match, true)}` : `<p><b>No confident match.</b> ${esc(a.why)}</p>`}${a.alternates.length ? `<p class="hint">Could also be:</p>${a.alternates.map(n => card(n)).join("")}` : ""}<p class="hint">Checked ${horses.length} horse${horses.length===1?"":"s"} with photos${horses.length < total ? ` · ${total - horses.length} without a photo were skipped` : ""}.</p><div class="row-btns"><button class="btn" data-close>Close</button></div>`,
+      root => root.querySelectorAll("[data-open-horse]").forEach(b => b.addEventListener("click", () => openHorse(hs[+b.dataset.openHorse - 1]))));
+  } catch(e){
+    const msg = e && e.code === "not_configured" ? "Photo matching isn't set up on this site yet." : e && e.code === "auth" ? "Sign in again, then retry." : "Couldn't compare the photos. Check your connection and try again.";
+    box(`<p>${msg}</p><div class="row-btns"><button class="btn" data-close>Close</button></div>`);
+  } finally { setTimeout(() => URL.revokeObjectURL(shot), 60000); }
+}
 const mareByName = n => { n = String(n || "").trim().toLowerCase(); return n ? arr("mares").find(m => m.name.trim().toLowerCase() === n) || arr("mares").find(m => m.name.toLowerCase().includes(n) || n.includes(m.name.toLowerCase())) : null; };
 // Upload a card (or a stack of them) and walk through each one.
 async function cardUpload(files, mareId){
@@ -2752,7 +2802,9 @@ async function cardTemplate(){
   await saveFile("marebook-mare-card-template.csv", lines.join("\n"), "text/csv");
 }
 document.addEventListener("change", async ev => {
-  const el = ev.target; if (!el.dataset || el.dataset.cardUp === undefined || !canWrite) return;
+  const el = ev.target;
+  if (el.dataset && el.dataset.findPhoto !== undefined){ const f = (el.files || [])[0]; el.value = ""; if (f) findByPhoto(f); return; }
+  if (!el.dataset || el.dataset.cardUp === undefined || !canWrite) return;
   const files = [...(el.files || [])]; el.value = ""; if (files.length) cardUpload(files, el.dataset.cardUp || "");
 });
 document.addEventListener("click", ev => {
@@ -3397,16 +3449,16 @@ function viewCal(){
 
 // ---------- account, membership, landing ----------
 const PLANS = [
-  {k:"free", name:"Free", price:0, horses:2, seats:1, perks:["2 mares and their foals","Reminder engine and calendar","1 team seat"]},
-  {k:"bronze", name:"Bronze", price:14.99, horses:10, seats:3, perks:["Up to 10 horses","Action charts, foal schedules","3 team seats","Print to-do and calendar"]},
-  {k:"silver", name:"Silver", price:29.99, horses:35, seats:10, perks:["Up to 35 horses","Costs, receipts and foal profit","10 team seats","Stallion search and ordering"]},
-  {k:"platinum", name:"Platinum", price:59.99, horses:Infinity, seats:Infinity, perks:["Unlimited horses and seats","1 stallion listing included","Station tools and shipment tasks","Priority support"]},
+  {k:"bronze", name:"Bronze", level:1, price:14.99, horses:10, seats:3, perks:["Up to 10 horses","Reminder engine and calendar","Action charts, foal schedules","3 team seats"]},
+  {k:"silver", name:"Silver", level:2, price:29.99, horses:35, seats:10, perks:["Up to 35 horses","Costs, receipts and foal profit","10 team seats","Stallion search and ordering"]},
+  {k:"gold", name:"Gold", level:3, price:59.99, horses:100, seats:25, perks:["Up to 100 horses","25 team seats","1 stallion listing included","Station tools and shipment tasks"]},
+  {k:"platinum", name:"Platinum", level:4, price:99.99, horses:Infinity, seats:Infinity, perks:["Unlimited horses and seats","3 stallion listings included","Featured placement in Stallion Search","Priority support"]},
 ];
-const curPlan = () => PLANS.find(p => p.k === ((S.settings.plan||{}).tier)) || PLANS[0];
+const curPlan = () => PLANS.find(p => p.k === ((S.settings.plan||{}).tier)) || PLANS[0]; // level 1 (Bronze) is the entry plan; there is no free tier
 const horseCount = () => arr("mares").length + arr("foals").filter(f => f.status === "raising" || f.status === "listed").length + arr("studs").filter(s => s.createdBy === me.id && !s.sample).length;
 function planCards(interactive){
   const cur = curPlan();
-  return `<div class="plans">${PLANS.map(p => `<div class="plan ${interactive && p.k===cur.k?"cur":""}"><h3>${p.name}</h3><div class="price">${p.price ? "$"+p.price : "$0"}<small> / month</small></div>${p.price ? `<div class="hint">or $${Math.round(p.price*10)}/yr on the website</div>` : `<div class="hint">Free forever</div>`}<ul>${p.perks.map(x => `<li>${x}</li>`).join("")}</ul>${interactive ? (p.k===cur.k ? `<span class="pill in-foal" style="justify-self:start">Current plan</span>` : canWrite ? `<button class="btn ${p.price>cur.price?"primary":""} sm" data-plan="${p.k}">${p.price>cur.price?"Upgrade":"Switch"} to ${p.name}</button>` : "") : `<button class="btn sm ${p.k==="silver"?"primary":""}" data-nav="plans">Choose ${p.name}</button>`}</div>`).join("")}</div>`;
+  return `<div class="plans">${PLANS.map(p => `<div class="plan ${interactive && p.k===cur.k?"cur":""}"><h3>${p.name}</h3><div class="price">$${p.price}<small> / month</small></div><div class="hint">Level ${p.level} · or $${Math.round(p.price*10)}/yr on the website</div><ul>${p.perks.map(x => `<li>${x}</li>`).join("")}</ul>${interactive ? (p.k===cur.k ? `<span class="pill in-foal" style="justify-self:start">Current plan</span>` : canWrite ? `<button class="btn ${p.price>cur.price?"primary":""} sm" data-plan="${p.k}">${p.price>cur.price?"Upgrade":"Switch"} to ${p.name}</button>` : "") : `<button class="btn sm ${p.k==="silver"?"primary":""}" data-nav="plans">Choose ${p.name}</button>`}</div>`).join("")}</div>`;
 }
 function viewPlans(){
   const cur = curPlan(), n = horseCount(), lim = cur.horses, pct = lim === Infinity ? 0 : Math.min(100, n/lim*100);
@@ -3959,7 +4011,7 @@ function viewLanding(){
     <div class="hw-copy"><h1>One ovulation date schedules the next 340 days.</h1>
       <p class="lede">Tell Marebook when she ovulated. Every ultrasound, vaccine and foaling-watch reminder goes on a calendar your barn and your vet share.</p>
       <div class="row-btns"><button class="btn teal" data-nav="join">Start membership</button><button class="btn on-dark" data-auth="login">Log in</button><button class="btn on-dark" data-nav="pricing">See pricing</button></div>
-      <p class="fine">Free for your first two mares. Made in Weatherford, Texas.</p></div>
+      <p class="fine">Plans from $14.99 a month. Made in Weatherford, Texas.</p></div>
     <div class="hw"><div class="hw-dial" id="hwDial">${hwDial(ov)}</div>
       <div class="hw-ctl glass-n"><label for="hwDate">She ovulated on</label><input type="date" id="hwDate" value="${ov}">
         <input type="range" id="hwTurn" min="0" max="${r.span}" value="${r.v}" aria-label="Turn the wheel: ovulation date, February through June"></div></div>
@@ -3997,7 +4049,7 @@ function viewLanding(){
   ${studs.length ? `<section class="pub-sec"><div class="lp-h"><h2>Standing this season.</h2><p>Stations list their own stallions with collection days, fees and shipping. A mare's pre-breeding ultrasound lines up with his next collection. ${studs.some(s => s.sample) ? "Sample listings shown." : ""}</p></div><div class="studs-grid">${studs.map(studCard).join("")}</div><div class="row-btns"><button class="btn" data-nav="stallion-owners">List your stallion</button><button class="btn link" data-nav="search">Search all stallions</button></div></section>` : ""}
   <section class="pub-sec" id="pricing"><div class="lp-h"><h2>Priced by the size of your herd.</h2><p>Stallion listings are $9.99 a month each.</p></div>${planCards(false)}</section>
   ${adBanner()}
-  <section class="cta"><h2>Put this season's mares on Marebook.</h2><p>Start with two mares free. Upgrade when the barn fills up.</p><div class="row-btns"><button class="btn teal" data-nav="join">Start membership</button><button class="btn on-dark" data-nav="contact">Talk to us</button></div></section>
+  <section class="cta"><h2>Put this season's mares on Marebook.</h2><p>Bronze starts at $14.99 a month. Move up when the barn fills up.</p><div class="row-btns"><button class="btn teal" data-nav="join">Start membership</button><button class="btn on-dark" data-nav="contact">Talk to us</button></div></section>
   </div>`;
 }
 function viewMareOwners(){
@@ -4016,7 +4068,7 @@ function viewMareOwners(){
     ${f("Your team, on the same page","Barn manager, hands, vet and trainer see the same to-do. Print it for the barn wall.")}
   </div></section>
   ${adBanner()}
-  <section class="cta"><h2>Start with two mares, free.</h2><p>Bronze covers up to 10 horses, Silver 35, Platinum unlimited.</p><div class="row-btns"><button class="btn teal" data-nav="join" data-jt="mare">Create your barn</button><button class="btn on-dark" data-nav="pricing">Compare plans</button></div></section></div>`;
+  <section class="cta"><h2>Pick the plan that fits your barn.</h2><p>Bronze covers up to 10 horses, Silver 35, Gold 100, Platinum unlimited.</p><div class="row-btns"><button class="btn teal" data-nav="join" data-jt="mare">Create your barn</button><button class="btn on-dark" data-nav="pricing">Compare plans</button></div></section></div>`;
 }
 function viewStallionOwners(){
   const f = (t, p) => `<div class="feature"><h3>${t}</h3><p>${p}</p></div>`;
@@ -4116,7 +4168,7 @@ function viewJoin(){
        <div class="two">${fl("j-contact","Contact name",`<input id="j-contact" name="contact" required autocomplete="name">`)}${fl("j-pos","Position",`<select id="j-pos" name="position">${POSITIONS.map(p => `<option>${p}</option>`).join("")}</select>`)}</div>`
     : `<div class="two">${fl("j-contact","Your name",`<input id="j-contact" name="contact" required autocomplete="name">`)}${fl("j-ranch","Farm or barn name",`<input id="j-ranch" name="ranch" autocomplete="organization">`)}</div>
        ${fl("j-addr","Town, state",`<input id="j-addr" name="address" autocomplete="address-level2" placeholder="Weatherford, TX">`)}
-       ${fl("j-plan","Membership",`<select id="j-plan" name="plan">${PLANS.map(p => `<option value="${p.k}" ${p.k==="bronze"?"selected":""}>${p.name} · ${p.price ? "$"+p.price+"/mo" : "free"} · ${p.horses===Infinity ? "unlimited" : "up to "+p.horses} horses</option>`).join("")}</select>`)}`;
+       ${fl("j-plan","Membership",`<select id="j-plan" name="plan">${PLANS.map(p => `<option value="${p.k}" ${p.k==="bronze"?"selected":""}>${p.name} · $${p.price}/mo · ${p.horses===Infinity ? "unlimited" : "up to "+p.horses} horses</option>`).join("")}</select>`)}`;
   const pitch = t === "stallion"
     ? `<div class="eyebrow">Stallion owners</div><h1 style="font-size:clamp(38px,5vw,54px);line-height:1.02">Create your station account.</h1><ul><li>A stallion page in Stallion Search, found by breed and discipline</li><li>Collection days that schedule mare owners' ultrasounds</li><li>Shipment orders, breeding contracts and the payment portal at launch</li></ul>`
     : `<div class="eyebrow">Mare owners</div><h1 style="font-size:clamp(38px,5vw,54px);line-height:1.02">Start your membership.</h1><ul><li>Mare and foal profiles with photos and video</li><li>A calendar and daily to-do that schedule themselves</li><li>Your whole team on the same page</li></ul>`;
@@ -4128,7 +4180,7 @@ function viewJoin(){
         ${fl("j-pw","Password",`<input id="j-pw" name="pw" type="password" minlength="8" required autocomplete="new-password"><div class="hint">8 or more characters.</div>`)}
         <label class="chkl"><input type="checkbox" name="agree" required> <span>I agree to the <a href="#terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="#privacy" target="_blank" rel="noopener">Privacy Policy</a></span></label>
         <button class="btn primary block" type="submit">${t === "stallion" ? "Create station account" : "Start membership"}</button>
-        <p class="hint">${CLOUD_ON ? "Your barn is private to you and the people you invite. Billing starts at launch; until then every plan is free." : "Preview: this sets up your barn profile here and your password isn't saved. Secure sign-in and billing arrive with launch."}</p></form></div></section></div>`;
+        <p class="hint">${CLOUD_ON ? "Your barn is private to you and the people you invite. Billing starts at launch; until then no card is needed." : "Preview: this sets up your barn profile here and your password isn't saved. Secure sign-in and billing arrive with launch."}</p></form></div></section></div>`;
 }
 function authSheet(mode){
   let rem = ""; try { rem = localStorage.getItem("marebook-remember") || ""; } catch(_){}
