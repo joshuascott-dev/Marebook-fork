@@ -6,6 +6,8 @@
 - **Header.** A light bar that carries the full-colour logo (navy in dark mode).
 - **Type.** Headings and figures use Montserrat, the weight of the wordmark; text stays in Manrope.
 - **App icon.** White mare and teal foal on navy. Phones that already installed Marebook pick up the new icon when the app is reinstalled.
+- **Find by photo.** On the mare roster, "Find by photo" takes a picture of a horse in the barn and opens the matching record. It compares against every mare, foal and stallion that has a profile photo (markings, colour, build), so add a clear photo to each horse. Runs on the site's AI key, like the card reader (`netlify/functions/find-horse.mjs`).
+- **Plans.** No free tier. Bronze $14.99 (10 horses), Silver $29.99 (35), Gold $59.99 (100), Platinum $99.99 (unlimited). Accounts saved on the old free tier show as Bronze.
 - Fixed: "Purchase shipment" and "Stallion profile" did nothing on a stallion's page and on a mare's breeding card.
 
 ## v16 · The ring, a new front page, a vet portal built for rounds
