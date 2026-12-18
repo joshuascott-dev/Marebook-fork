@@ -30,14 +30,14 @@ create policy "members read barn subscription" on public.subscriptions for selec
 revoke insert, update, delete on public.subscriptions from anon, authenticated;
 grant select on public.subscriptions to authenticated;
 
--- The plan a barn is on right now: the newest live subscription, else 'free'.
+-- The plan a barn is on right now: the newest live subscription, else 'none' (no free tier).
 create or replace function public.barn_tier(b uuid) returns text
 language sql stable security definer set search_path = public as $$
   select coalesce((
     select tier from public.subscriptions
     where barn_id = b and kind = 'plan' and status in ('active','trialing','past_due')
     order by updated_at desc limit 1
-  ), 'free');
+  ), 'none');
 $$;
 revoke execute on function public.barn_tier(uuid) from public, anon;
 grant execute on function public.barn_tier(uuid) to authenticated;

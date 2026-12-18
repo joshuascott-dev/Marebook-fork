@@ -7,12 +7,14 @@
 //   SUPABASE_SERVICE_ROLE_KEY    service role key (writes subscriptions; never shipped to the browser)
 //   STRIPE_PRICE_<TIER>_<INTERVAL>   price IDs, e.g. STRIPE_PRICE_BRONZE_MONTH, STRIPE_PRICE_VET_YEAR
 //   SITE_URL                     optional; defaults to https://marebook.com
+//   STRIPE_TRIAL_DAYS            optional; free trial length for barn plans (card still taken up front). Unset = no trial.
 
 import Stripe from "stripe";
 
 export const TIERS = {
   bronze:   { kind: "plan",    name: "Bronze" },
   silver:   { kind: "plan",    name: "Silver" },
+  gold:     { kind: "plan",    name: "Gold" },
   platinum: { kind: "plan",    name: "Platinum" },
   vet:      { kind: "vet",     name: "Veterinary" },
   listing:  { kind: "listing", name: "Stallion listing" }
@@ -27,6 +29,7 @@ export const stripe = () => {
   return new Stripe(k, { apiVersion: "2024-06-20" });
 };
 
+export const trialDays = () => { const n = parseInt(process.env.STRIPE_TRIAL_DAYS || "0", 10); return n > 0 && n <= 90 ? n : 0; };
 export const siteUrl = () => (process.env.SITE_URL || "https://marebook.com").replace(/\/$/, "");
 
 export const priceId = (tier, interval) => process.env[`STRIPE_PRICE_${tier.toUpperCase()}_${interval.toUpperCase()}`] || "";

@@ -1,7 +1,7 @@
 // Starts a Stripe Checkout session for a plan.
-// POST {tier:"bronze"|"silver"|"platinum"|"vet"|"listing", interval:"month"|"year", barnId?:uuid}
+// POST {tier:"bronze"|"silver"|"gold"|"platinum"|"vet"|"listing", interval:"month"|"year", barnId?:uuid}
 // Mare-owner plans are per barn (caller must own it). Veterinary and stallion listings are per user.
-import { TIERS, INTERVALS, json, stripe, siteUrl, priceId, caller, isOwner, findSub, customerFor } from "./_billing.mjs";
+import { TIERS, INTERVALS, json, stripe, siteUrl, priceId, caller, isOwner, findSub, customerFor, trialDays } from "./_billing.mjs";
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "POST only" }, 405);
@@ -34,7 +34,7 @@ export default async (req) => {
     mode: "subscription", customer, client_reference_id: user.id,
     line_items: [{ price, quantity: 1 }],
     allow_promotion_codes: true,
-    subscription_data: { metadata: meta },
+    subscription_data: { metadata: meta, ...(t.kind === "plan" && trialDays() && !prior ? { trial_period_days: trialDays() } : {}) },
     metadata: meta,
     success_url: siteUrl() + "/?billing=success#plans",
     cancel_url: siteUrl() + "/?billing=cancel#plans"

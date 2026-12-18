@@ -9,15 +9,15 @@ Mare, foal and stallion records with a breeding calendar that runs itself.
 - `supabase/schema.sql` then `supabase/stripe.sql` — run in the Supabase SQL editor.
 
 ## Billing (Stripe)
-Plans: Bronze $14.99, Silver $29.99, Platinum $59.99 per barn; Veterinary $89.99 per vet; Stallion listing $9.99. Yearly = 10 × monthly.
+Plans: Bronze $14.99, Silver $29.99, Gold $59.99, Platinum $99.99 per barn; Veterinary $89.99 per vet; Stallion listing $9.99. Yearly = 10 × monthly. There is no free tier: a barn with no live subscription keeps its records but cannot add horses.
 
-1. **Stripe dashboard → Product catalog.** Create five products, each with a monthly and a yearly recurring price: Bronze (14.99 / 149), Silver (29.99 / 299), Platinum (59.99 / 599), Veterinary (89.99 / 899), Stallion listing (9.99 / 99). Copy the ten `price_…` IDs.
+1. **Stripe dashboard → Product catalog.** Create six products, each with a monthly and a yearly recurring price: Bronze (14.99 / 149), Silver (29.99 / 299), Gold (59.99 / 599), Platinum (99.99 / 999), Veterinary (89.99 / 899), Stallion listing (9.99 / 99). Copy the twelve `price_…` IDs.
 2. **Stripe → Developers → Webhooks → Add endpoint:** `https://marebook.com/.netlify/functions/stripe-webhook`, events `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`. Copy the signing secret.
 3. **Stripe → Settings → Billing → Customer portal:** turn on, allow switching between the plan prices, cancelling, updating payment method.
 4. **Supabase → SQL editor:** run `supabase/stripe.sql`. **Settings → API:** copy the service role key.
 5. **Netlify → Site configuration → Environment variables:**
-   `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SITE_URL=https://marebook.com`, and the ten prices:
-   `STRIPE_PRICE_BRONZE_MONTH`, `STRIPE_PRICE_BRONZE_YEAR`, `STRIPE_PRICE_SILVER_MONTH`, `STRIPE_PRICE_SILVER_YEAR`, `STRIPE_PRICE_PLATINUM_MONTH`, `STRIPE_PRICE_PLATINUM_YEAR`, `STRIPE_PRICE_VET_MONTH`, `STRIPE_PRICE_VET_YEAR`, `STRIPE_PRICE_LISTING_MONTH`, `STRIPE_PRICE_LISTING_YEAR`.
+   `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SITE_URL=https://marebook.com`, optionally `STRIPE_TRIAL_DAYS` (e.g. 14; a free trial on a barn's first plan, card taken up front), and the twelve prices:
+   `STRIPE_PRICE_BRONZE_MONTH`, `STRIPE_PRICE_BRONZE_YEAR`, `STRIPE_PRICE_SILVER_MONTH`, `STRIPE_PRICE_SILVER_YEAR`, `STRIPE_PRICE_GOLD_MONTH`, `STRIPE_PRICE_GOLD_YEAR`, `STRIPE_PRICE_PLATINUM_MONTH`, `STRIPE_PRICE_PLATINUM_YEAR`, `STRIPE_PRICE_VET_MONTH`, `STRIPE_PRICE_VET_YEAR`, `STRIPE_PRICE_LISTING_MONTH`, `STRIPE_PRICE_LISTING_YEAR`.
 6. Redeploy, then set `billing: true` in `config.js` and deploy again.
 
 Test first with `sk_test_…` keys and test-mode prices (card 4242 4242 4242 4242), then swap in live keys and live price IDs.
